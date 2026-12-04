@@ -616,27 +616,29 @@
       auth.logout();
     });
 
-    // Door Selection with View Transition
+    // Door Selection
     function selectDomain(domain) {
       localStorage.setItem('pa_last_domain', domain);
       const targetUrl = domain === 'institute' 
         ? '/institute/dashboard.html' 
         : '/placement/dashboard.html';
-
-      if (document.startViewTransition) {
-        document.startViewTransition(() => {
-          window.location.href = targetUrl;
-        });
-      } else {
-        window.location.href = targetUrl;
-      }
+      window.location.href = targetUrl;
     }
 
     document.getElementById('card-institute').addEventListener('click', () => selectDomain('institute'));
     document.getElementById('card-placement').addEventListener('click', () => selectDomain('placement'));
 
     // Keyboard Navigation: 1 or ArrowLeft for Institute; 2 or ArrowRight for Placement
+    // Guard against input fields and open modals so typing never triggers navigation
     window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+        return;
+      }
+      if (createIdModal && createIdModal.style.display === 'flex') {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
       if (e.key === '1' || e.key === 'ArrowLeft') {
         selectDomain('institute');
       } else if (e.key === '2' || e.key === 'ArrowRight') {

@@ -1,1 +1,1 @@
-web: java -XX:MaxRAMPercentage=60 -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Dserver.port=$PORT -Dspring.profiles.active=sqlite -jar /app/portal.jar
+web: java -Xms128m -Xmx240m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss256k -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Dserver.port=$PORT -Dspring.profiles.active=sqlite -DJPA_DDL_AUTO=none -jar /app/portal.jar

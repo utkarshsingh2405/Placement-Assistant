@@ -9,6 +9,8 @@ server:
 spring:
   application:
     name: placement-assistant-unified
+  jmx:
+    enabled: false
   main:
     allow-bean-definition-overriding: true
   profiles:
@@ -66,9 +68,10 @@ jwt:
   expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
   refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
 
-# Loopback Pillar URLs (now calling same JVM)
+# Loopback Pillar URLs (unified single-JVM mode uses direct in-JVM calls by default)
 pillar:
   institute:
+    in-jvm: ${INSTITUTE_IN_JVM:true}
     url: ${INSTITUTE_URL:http://localhost:${server.port}}
     api-key: ${INSTITUTE_API_KEY:}
   placement:

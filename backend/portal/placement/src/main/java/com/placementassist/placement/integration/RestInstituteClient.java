@@ -7,8 +7,10 @@ import com.placementassist.placement.integration.dto.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -18,11 +20,13 @@ import java.util.Optional;
 
 @Component
 @Primary
+@ConditionalOnProperty(name = "pillar.institute.in-jvm", havingValue = "false", matchIfMissing = true)
 public class RestInstituteClient implements InstituteClient {
 
     private static final Logger log = LoggerFactory.getLogger(RestInstituteClient.class);
+    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
 
-    private final RestClient restClient;
+    private volatile RestClient restClient;
     private final StubInstituteClient stubFallback;
     private final String baseUrl;
     private final String apiKey;
@@ -34,7 +38,18 @@ public class RestInstituteClient implements InstituteClient {
         this.stubFallback = stubFallback;
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.apiKey = apiKey;
-        this.restClient = RestClient.builder().build();
+    }
+
+    private RestClient getRestClient() {
+        RestClient client = this.restClient;
+        if (client == null) {
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(1500);
+            factory.setReadTimeout(4000);
+            client = RestClient.builder().requestFactory(factory).build();
+            this.restClient = client;
+        }
+        return client;
     }
 
     private String getEndpoint(String path) {
@@ -48,14 +63,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public Optional<StudentDto> getStudentByRollNo(String rollNo) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/students?rollNo={rollNo}"), rollNo)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 StudentDto dto = mapper.convertValue(res.get("data"), StudentDto.class);
                 return Optional.ofNullable(dto);
             }
@@ -68,14 +83,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public Optional<StudentDto> getStudentById(Long id) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/students/{id}"), id)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 StudentDto dto = mapper.convertValue(res.get("data"), StudentDto.class);
                 return Optional.ofNullable(dto);
             }
@@ -88,14 +103,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<StudentDto> getEligibleStudentsForDrive(Long driveId) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/drives/{id}/eligible-students"), driveId)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<StudentDto>>() {});
             }
         } catch (Exception ex) {
@@ -107,14 +122,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<DriveMasterDto> getAllDrives() {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/drives"))
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<DriveMasterDto>>() {});
             }
         } catch (Exception ex) {
@@ -126,14 +141,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<DriveMasterDto> getUpcomingDrives() {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/drives/upcoming"))
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<DriveMasterDto>>() {});
             }
         } catch (Exception ex) {
@@ -145,14 +160,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public Optional<DriveMasterDto> getDriveById(Long id) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/drives/{id}"), id)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 DriveMasterDto dto = mapper.convertValue(res.get("data"), DriveMasterDto.class);
                 return Optional.ofNullable(dto);
             }
@@ -165,14 +180,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<DriveRoundDto> getDriveRounds(Long driveId) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/drives/{id}/rounds"), driveId)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<DriveRoundDto>>() {});
             }
         } catch (Exception ex) {
@@ -184,14 +199,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public Optional<ResumeDto> getApprovedResume(Long studentId) {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/students/{id}/resume"), studentId)
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 ResumeDto dto = mapper.convertValue(res.get("data"), ResumeDto.class);
                 return Optional.ofNullable(dto);
             }
@@ -204,14 +219,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<OpportunityDto> getInternships() {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/internships"))
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<OpportunityDto>>() {});
             }
         } catch (Exception ex) {
@@ -223,14 +238,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<OpportunityDto> getHackathons() {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/hackathons"))
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<OpportunityDto>>() {});
             }
         } catch (Exception ex) {
@@ -242,14 +257,14 @@ public class RestInstituteClient implements InstituteClient {
     @Override
     public List<OpportunityDto> getOffCampusJobs() {
         try {
-            var res = restClient.get()
+            var res = getRestClient().get()
                     .uri(getEndpoint("/api/integration/offcampus-jobs"))
                     .header("X-API-KEY", apiKey)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
             if (res != null && res.containsKey("data") && res.get("data") != null) {
-                ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+                ObjectMapper mapper = MAPPER;
                 return mapper.convertValue(res.get("data"), new TypeReference<List<OpportunityDto>>() {});
             }
         } catch (Exception ex) {

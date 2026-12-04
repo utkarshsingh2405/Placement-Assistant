@@ -1,5 +1,6 @@
 package com.placementassist.portal.auth;
 
+import com.placementassist.institute.modules.integration.IntegrationController;
 import com.placementassist.portal.audit.AuditService;
 import com.placementassist.portal.auth.dto.*;
 import com.placementassist.shared.exception.ApiException;
@@ -10,10 +11,12 @@ import com.placementassist.shared.security.JwtService;
 import com.placementassist.shared.security.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,24 +38,38 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuditService auditService;
-    private final RestClient restClient;
+    private final ObjectProvider<IntegrationController> integrationControllerProvider;
     private final String instituteUrl;
     private final String instituteApiKey;
+    private volatile RestClient restClient;
 
     public AuthService(
             PortalUserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AuditService auditService,
+            ObjectProvider<IntegrationController> integrationControllerProvider,
             @Value("${pillar.institute.url:http://localhost:8081}") String instituteUrl,
             @Value("${pillar.institute.api-key:inst-sec-key-7f9a12b4e8c345d6}") String instituteApiKey) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.auditService = auditService;
-        this.restClient = RestClient.builder().build();
+        this.integrationControllerProvider = integrationControllerProvider;
         this.instituteUrl = instituteUrl;
         this.instituteApiKey = instituteApiKey;
+    }
+
+    private RestClient getRestClient() {
+        RestClient client = this.restClient;
+        if (client == null) {
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(1500);
+            factory.setReadTimeout(4000);
+            client = RestClient.builder().requestFactory(factory).build();
+            this.restClient = client;
+        }
+        return client;
     }
 
     @Transactional(readOnly = true)
@@ -169,6 +186,15 @@ public class AuthService {
     }
 
     private void validateStudentWithInstitute(String rollNo) {
+        IntegrationController integrationController = integrationControllerProvider.getIfAvailable();
+        if (integrationController != null) {
+            try {
+                integrationController.getStudentByRollNo(rollNo);
+            } catch (Exception ex) {
+                log.info("Roll number {} not yet enrolled in Institute; will auto-provision upon registration.", rollNo);
+            }
+            return;
+        }
         try {
             String base = instituteUrl.endsWith("/")
                     ? instituteUrl.substring(0, instituteUrl.length() - 1)
@@ -177,7 +203,7 @@ public class AuthService {
                 base = base + "/institute";
             }
             String url = base + "/api/integration/students";
-            restClient.get()
+            getRestClient().get()
                     .uri(url + "?rollNo={rollNo}", rollNo)
                     .header("X-API-KEY", instituteApiKey)
                     .retrieve()
@@ -188,6 +214,16 @@ public class AuthService {
     }
 
     private void syncStudentWithInstitute(String name, String email, String rollNo) {
+        IntegrationController integrationController = integrationControllerProvider.getIfAvailable();
+        if (integrationController != null) {
+            try {
+                integrationController.syncRegisteredStudent(java.util.Map.of("name", name, "email", email, "rollNo", rollNo));
+                log.info("Synchronized registered student {} ({}) with Institute database in-JVM", rollNo, email);
+            } catch (Exception ex) {
+                log.warn("Could not sync student with Institute database: {}", ex.getMessage());
+            }
+            return;
+        }
         try {
             String base = instituteUrl.endsWith("/")
                     ? instituteUrl.substring(0, instituteUrl.length() - 1)
@@ -196,7 +232,7 @@ public class AuthService {
                 base = base + "/institute";
             }
             String url = base + "/api/integration/students/sync";
-            restClient.post()
+            getRestClient().post()
                     .uri(url)
                     .header("X-API-KEY", instituteApiKey)
                     .contentType(org.springframework.http.MediaType.APPLICATION_JSON)

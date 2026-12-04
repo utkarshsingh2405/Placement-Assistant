@@ -122,12 +122,18 @@
       const feedback = document.getElementById('scan-feedback');
       feedback.innerHTML = `<span class="text-xs text-muted">Validating session token with placement controller...</span>`;
 
+      let stageId = 1;
+      const stageMatch = String(code || '').match(/STAGE[:\-](\d+)/i);
+      if (stageMatch) {
+        stageId = parseInt(stageMatch[1], 10) || 1;
+      }
+
       try {
-        await api.post('/attendance/check-in', {
-          driveId: 1,
-          stageId: 1,
+        await api.post(`/stages/${stageId}/attendance/check-in`, {
           rollNo: rollNo,
-          checkInMode: 'QR_CODE'
+          studentName: studentName,
+          mode: 'QR_SCAN',
+          code: code
         });
 
         feedback.innerHTML = '';
@@ -135,11 +141,8 @@
         document.getElementById('success-desc').innerHTML = `Verified for <strong>${studentName}</strong> (${rollNo}) &bull; Status: <span class="chip chip-success" style="font-size: 10px;">PRESENT</span>`;
         ui.showToast('Attendance recorded in official slate!', 'success');
       } catch (err) {
-        // Fallback for demo mock
-        feedback.innerHTML = '';
-        document.getElementById('verification-success-card').classList.remove('d-none');
-        document.getElementById('success-desc').innerHTML = `Verified for <strong>${studentName}</strong> (${rollNo}) &bull; Status: <span class="chip chip-success" style="font-size: 10px;">PRESENT</span>`;
-        ui.showToast('Attendance verified successfully!', 'success');
+        feedback.innerHTML = `<span class="text-xs text-danger">${ui.escapeHtml(err.message || 'Verification failed')}</span>`;
+        ui.showToast(err.message || 'Check-in failed. Please verify the session code.', 'danger');
       }
     }
 

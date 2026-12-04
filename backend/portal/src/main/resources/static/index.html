@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- GSAP & ScrollTrigger (Allowed on Landing Page Only) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- GSAP & ScrollTrigger (Deferred so head does not block initial render) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <!-- Design System CSS -->
     <script>
@@ -235,7 +235,7 @@
 
         <div class="doors-grid">
           <!-- Door 1: Institute Academic -->
-          <div class="door-panel door-institute" onclick="window.location.href='/login.html?next=/institute/dashboard.html'">
+          <div class="door-panel door-institute" id="door-institute-card" onclick="window.location.href='/login.html?next=/institute/dashboard.html'">
             <div>
               <div class="chip" style="background: rgba(255,255,255,0.2); color: #FFF; margin-bottom: var(--space-4);">
                 DESK 1 • ACADEMIC REGISTRY
@@ -257,7 +257,7 @@
           </div>
 
           <!-- Door 2: Placement Recruitment -->
-          <div class="door-panel door-placement" onclick="window.location.href='/login.html?next=/placement/dashboard.html'">
+          <div class="door-panel door-placement" id="door-placement-card" onclick="window.location.href='/login.html?next=/placement/dashboard.html'">
             <div>
               <div class="chip" style="background: rgba(255,255,255,0.2); color: #FFF; margin-bottom: var(--space-4);">
                 DESK 2 • RECRUITMENT SEASON
@@ -590,6 +590,11 @@
 
       document.getElementById('hero-cta-text').textContent = 'Enter Your Workspace';
       document.getElementById('hero-main-cta').href = '/choose-domain.html';
+
+      const instDoor = document.getElementById('door-institute-card');
+      const plcDoor = document.getElementById('door-placement-card');
+      if (instDoor) instDoor.setAttribute('onclick', "window.location.href='/institute/dashboard.html'");
+      if (plcDoor) plcDoor.setAttribute('onclick', "window.location.href='/placement/dashboard.html'");
     }
 
     // Split-Flap Board Initialization

@@ -93,7 +93,7 @@ class ApiClient {
 
   async request(endpoint, options = {}) {
     const url = this.buildUrl(endpoint);
-    const headers = options.headers || {};
+    const headers = { ...(options.headers || {}) };
 
     const token = this.getToken();
     if (token && !headers['Authorization']) {
@@ -104,19 +104,27 @@ class ApiClient {
       headers['Content-Type'] = 'application/json';
     }
 
+    const timeoutMs = options.timeoutMs || 20000;
+    const controller = !options.signal ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
     const config = {
       ...options,
-      headers
+      headers,
+      signal: options.signal || (controller ? controller.signal : undefined)
     };
+    delete config.timeoutMs;
+
+    const isAuthAttempt = endpoint.includes('/auth/login') || endpoint.includes('/auth/register') || endpoint.includes('/auth/refresh');
 
     try {
       const response = await fetch(url, config);
 
-      if (response.status === 401) {
+      if (response.status === 401 && !isAuthAttempt) {
         const refreshed = await this.tryRefreshToken();
         if (refreshed) {
           headers['Authorization'] = `Bearer ${this.getToken()}`;
-          return fetch(url, { ...options, headers }).then(res => this.handleResponse(res));
+          return fetch(url, { ...config, headers }).then(res => this.handleResponse(res));
         } else {
           this.clearTokens();
           if (!window.location.pathname.includes('login.html') && !window.location.pathname.includes('register.html')) {
@@ -129,10 +137,15 @@ class ApiClient {
 
       return await this.handleResponse(response);
     } catch (err) {
+      if (err.name === 'AbortError') {
+        throw new Error('Request timed out. Please try again.');
+      }
       if (err.message === 'Failed to fetch') {
         throw new Error('Network connection error. Service may be offline.');
       }
       throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -213,8 +226,30 @@ class ApiClient {
     }
   }
 
-  get(endpoint, options = {}) {
-    return this.request(endpoint, { ...options, method: 'GET' });
+  _appendQueryParams(endpoint, paramsOrOptions) {
+    if (!paramsOrOptions || typeof paramsOrOptions !== 'object') {
+      return { url: endpoint, options: {} };
+    }
+    const fetchOptionKeys = new Set(['headers', 'signal', 'method', 'credentials', 'mode', 'cache', 'redirect', 'referrer', 'timeoutMs']);
+    const keys = Object.keys(paramsOrOptions);
+    if (keys.length === 0 || keys.some(k => fetchOptionKeys.has(k))) {
+      return { url: endpoint, options: paramsOrOptions };
+    }
+    const usp = new URLSearchParams();
+    for (const [k, v] of Object.entries(paramsOrOptions)) {
+      if (v !== undefined && v !== null && v !== '') {
+        usp.append(k, String(v));
+      }
+    }
+    const qs = usp.toString();
+    if (!qs) return { url: endpoint, options: {} };
+    const sep = endpoint.includes('?') ? '&' : '?';
+    return { url: `${endpoint}${sep}${qs}`, options: {} };
+  }
+
+  get(endpoint, paramsOrOptions = {}) {
+    const { url, options } = this._appendQueryParams(endpoint, paramsOrOptions);
+    return this.request(url, { ...options, method: 'GET' });
   }
 
   post(endpoint, body, options = {}) {

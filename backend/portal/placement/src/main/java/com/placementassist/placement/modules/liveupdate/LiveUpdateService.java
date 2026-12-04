@@ -41,8 +41,11 @@ public class LiveUpdateService {
         update.setDriveId(driveId);
         LiveUpdate saved = liveUpdateRepository.save(update);
 
-        // Broadcast to all active SSE listeners
+        // Broadcast to drive and global notice board SSE listeners
         sseBroadcaster.broadcast(driveId, saved);
+        if (driveId != null && driveId != 0L) {
+            sseBroadcaster.broadcast(0L, saved);
+        }
 
         return saved;
     }

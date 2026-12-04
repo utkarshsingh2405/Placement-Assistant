@@ -70,6 +70,24 @@ class UIManager {
 
   async injectSprite() {
     if (document.getElementById('__svg_sprite_container__')) return;
+    const mount = (svgText) => {
+      const div = document.createElement('div');
+      div.id = '__svg_sprite_container__';
+      div.style.position = 'absolute';
+      div.style.width = '0';
+      div.style.height = '0';
+      div.style.overflow = 'hidden';
+      div.style.pointerEvents = 'none';
+      div.innerHTML = svgText;
+      document.body.insertBefore(div, document.body.firstChild);
+    };
+    try {
+      const cached = sessionStorage.getItem('pa_svg_sprite_v1');
+      if (cached && cached.includes('<svg') && cached.includes('symbol')) {
+        mount(cached);
+        return;
+      }
+    } catch {}
     const candidates = [
       '/icons/sprite.svg',
       '/institute/icons/sprite.svg',
@@ -83,15 +101,8 @@ class UIManager {
         if (resp.ok) {
           const svgText = await resp.text();
           if (svgText.includes('<svg') && svgText.includes('symbol')) {
-            const div = document.createElement('div');
-            div.id = '__svg_sprite_container__';
-            div.style.position = 'absolute';
-            div.style.width = '0';
-            div.style.height = '0';
-            div.style.overflow = 'hidden';
-            div.style.pointerEvents = 'none';
-            div.innerHTML = svgText;
-            document.body.insertBefore(div, document.body.firstChild);
+            try { sessionStorage.setItem('pa_svg_sprite_v1', svgText); } catch {}
+            mount(svgText);
             return;
           }
         }

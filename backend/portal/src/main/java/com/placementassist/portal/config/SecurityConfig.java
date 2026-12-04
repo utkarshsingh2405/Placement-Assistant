@@ -1,6 +1,8 @@
 package com.placementassist.portal.config;
 
 import com.placementassist.shared.security.JwtAuthFilter;
+import com.placementassist.shared.security.PortalJwtFilter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -41,6 +43,20 @@ public class SecurityConfig {
     }
 
     @Bean
+    public FilterRegistrationBean<JwtAuthFilter> disableJwtAuthFilterGlobalRegistration(JwtAuthFilter filter) {
+        FilterRegistrationBean<JwtAuthFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<PortalJwtFilter> disablePortalJwtFilterGlobalRegistration(PortalJwtFilter filter) {
+        FilterRegistrationBean<PortalJwtFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
     @Order(3)
     public SecurityFilterChain portalSecurityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -74,6 +90,7 @@ public class SecurityConfig {
                                 "/manifest.webmanifest",
                                 "/sw.js",
                                 "/favicon.ico",
+                                "/admin/**",
                                 "/css/**",
                                 "/js/**",
                                 "/assets/**",
@@ -93,8 +110,8 @@ public class SecurityConfig {
                                 "/actuator/**",
                                 "/error"
                         ).permitAll()
-                        // Admin, Director, and TPO authorized user management endpoints
-                        .requestMatchers("/api/admin/**", "/admin/**").hasAnyRole("ADMIN", "DIRECTOR", "TPO")
+                        // Admin, Director, and TPO authorized user management APIs
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "DIRECTOR", "TPO")
                         // Authenticated user endpoints
                         .requestMatchers("/api/auth/me", "/api/auth/change-password").authenticated()
                         .anyRequest().permitAll()

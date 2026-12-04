@@ -10,17 +10,26 @@ class SseClient {
     this.eventSource = null;
     this.listeners = new Map();
     this.reconnectAttempts = 0;
+    this.maxReconnectAttempts = 5;
     this.maxReconnectDelay = 30000;
-    this.baseDelay = 1000;
+    this.baseDelay = 1500;
+    this.reconnectTimer = null;
   }
 
   connect(endpoint = '/placement/api/live-updates/stream') {
     if (this.eventSource) {
       this.disconnect();
     }
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
 
     const token = auth.getToken();
-    const url = token ? `${endpoint}?token=${encodeURIComponent(token)}` : endpoint;
+    if (!token) {
+      return;
+    }
+    const url = `${endpoint}?token=${encodeURIComponent(token)}`;
 
     this.eventSource = new EventSource(url);
 
@@ -39,7 +48,14 @@ class SseClient {
     };
 
     this.eventSource.onerror = () => {
-      this.disconnect();
+      if (this.eventSource) {
+        this.eventSource.close();
+        this.eventSource = null;
+      }
+      if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+        this.emit('connectionChange', { status: 'disconnected' });
+        return;
+      }
       this.emit('connectionChange', { status: 'reconnecting' });
       this.scheduleReconnect(endpoint);
     };
@@ -51,7 +67,7 @@ class SseClient {
       this.maxReconnectDelay
     );
     this.reconnectAttempts++;
-    setTimeout(() => this.connect(endpoint), delay);
+    this.reconnectTimer = setTimeout(() => this.connect(endpoint), delay);
   }
 
   disconnect() {

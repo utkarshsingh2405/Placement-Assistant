@@ -1,42 +1,86 @@
 package com.placementassist.portal.status;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
+import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * PillarHealthService: Probes Institute (8081) and Placement (8082) health status.
- * Uses standard Java SE HttpClient (no external HTTP dependencies) with strict timeouts.
+ * PillarHealthService: Reports Institute and Placement pillar health.
+ * Uses direct in-JVM verification when running in unified mode (localhost URLs),
+ * avoiding slow loopback HTTP calls on every page load.
  */
 @Service
 public class PillarHealthService {
 
-    private final HttpClient httpClient;
+    private final ApplicationContext applicationContext;
     private final String instituteUrl;
     private final String placementUrl;
 
     public PillarHealthService(
+            ApplicationContext applicationContext,
             @Value("${pillar.institute.url:http://localhost:8081}") String instituteUrl,
             @Value("${pillar.placement.url:http://localhost:8082}") String placementUrl) {
+        this.applicationContext = applicationContext;
         this.instituteUrl = instituteUrl;
         this.placementUrl = placementUrl;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(800))
-                .build();
     }
 
     public Map<String, PillarHealth> checkAllPillars() {
         Map<String, PillarHealth> result = new HashMap<>();
-        result.put("institute", checkPillarWithFallback("Institute", instituteUrl, "/institute/healthz", "/institute/index.html"));
-        result.put("placement", checkPillarWithFallback("Placement", placementUrl, "/placement/healthz", "/placement/index.html"));
+        result.put("institute", checkLocalOrRemote(
+                "Institute",
+                instituteUrl,
+                "com.placementassist.institute.modules.health.HealthzController",
+                "/institute/healthz",
+                "/institute/index.html"
+        ));
+        result.put("placement", checkLocalOrRemote(
+                "Placement",
+                placementUrl,
+                "com.placementassist.placement.modules.health.HealthzController",
+                "/placement/healthz",
+                "/placement/index.html"
+        ));
         return result;
+    }
+
+    private PillarHealth checkLocalOrRemote(
+            String name,
+            String baseUrl,
+            String expectedBeanClassName,
+            String primaryPath,
+            String fallbackPath) {
+        if (isLocalUrl(baseUrl) && hasBeanClass(expectedBeanClassName)) {
+            return PillarHealth.builder()
+                    .name(name)
+                    .status("UP")
+                    .latencyMs(0)
+                    .url(baseUrl)
+                    .build();
+        }
+        return checkPillarWithFallback(name, baseUrl, primaryPath, fallbackPath);
+    }
+
+    private boolean isLocalUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return true;
+        }
+        String lower = url.toLowerCase();
+        return lower.contains("://localhost") || lower.contains("://127.0.0.1") || lower.contains("://0.0.0.0");
+    }
+
+    private boolean hasBeanClass(String className) {
+        try {
+            Class<?> clazz = Class.forName(className);
+            return !applicationContext.getBeansOfType(clazz).isEmpty();
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 
     public PillarHealth checkPillarWithFallback(String name, String baseUrl, String primaryPath, String fallbackPath) {
@@ -53,18 +97,17 @@ public class PillarHealthService {
 
     public PillarHealth checkPillar(String name, String baseUrl, String healthPath) {
         long start = System.currentTimeMillis();
+        HttpURLConnection conn = null;
         try {
             String target = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(target + healthPath))
-                    .timeout(Duration.ofMillis(1200))
-                    .GET()
-                    .build();
-
-            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            conn = (HttpURLConnection) URI.create(target + healthPath).toURL().openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(800);
+            conn.setReadTimeout(1200);
+            int statusCode = conn.getResponseCode();
 
             long latency = System.currentTimeMillis() - start;
-            boolean up = response.statusCode() >= 200 && response.statusCode() < 300;
+            boolean up = statusCode >= 200 && statusCode < 300;
 
             return PillarHealth.builder()
                     .name(name)
@@ -81,6 +124,10 @@ public class PillarHealthService {
                     .url(baseUrl)
                     .error(ex.getMessage())
                     .build();
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
         }
     }
 

@@ -22,6 +22,8 @@ services:
         value: /data/app.db
       - key: DB_PATH
         value: /data/app.db
+      - key: JPA_DDL_AUTO
+        value: "none"
       - key: JWT_SECRET
         generateValue: true
       - key: INSTITUTE_API_KEY

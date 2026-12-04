@@ -53,14 +53,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Bearer token authentication
+        // Bearer token authentication (or query token for EventSource SSE streams)
+        String jwt = null;
         final String authHeader = request.getHeader("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            jwt = authHeader.substring(7).trim();
+        } else if (request.getRequestURI().endsWith("/stream")) {
+            String queryToken = request.getParameter("token");
+            if (queryToken != null && !queryToken.isBlank()) {
+                jwt = queryToken.trim();
+            }
+        }
+        if (jwt == null || jwt.isEmpty()) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        final String jwt = authHeader.substring(7).trim();
         if (jwtService.isTokenValid(jwt)) {
             String username = jwtService.extractUsername(jwt);
             Role role = jwtService.extractRole(jwt);

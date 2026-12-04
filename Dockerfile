@@ -51,9 +51,10 @@ ENV PORT=10000
 ENV SPRING_PROFILES_ACTIVE=sqlite
 ENV SQLITE_DB_PATH=/data/app.db
 ENV DB_PATH=/data/app.db
+ENV JPA_DDL_AUTO=none
 ENV MAIL_MODE=log
 
 EXPOSE 10000
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
-CMD ["java", "-XX:MaxRAMPercentage=60", "-XX:MaxMetaspaceSize=128m", "-XX:+UseSerialGC", "-Xss512k", "-XX:+ExitOnOutOfMemoryError", "-XX:TieredStopAtLevel=1", "-Djava.io.tmpdir=/tmp", "-jar", "/app/portal.jar"]
+CMD ["java", "-Xms128m", "-Xmx240m", "-XX:MaxMetaspaceSize=128m", "-XX:+UseSerialGC", "-Xss256k", "-XX:+ExitOnOutOfMemoryError", "-XX:TieredStopAtLevel=1", "-Djava.io.tmpdir=/tmp", "-jar", "/app/portal.jar"]
