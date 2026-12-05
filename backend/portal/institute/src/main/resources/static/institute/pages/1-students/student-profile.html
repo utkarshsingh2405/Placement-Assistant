@@ -231,15 +231,24 @@
             </div>
           </div>
 
-          <!-- Bottom: Resumes & ATS Performance Table -->
+          <!-- Bottom: Multiple Resumes Manager & ATS Performance Table -->
           <div class="double-bezel" style="margin-top: var(--space-8);">
             <div class="double-bezel-inner">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
-                <h3 style="font-size: 1.15rem; margin-bottom: 0;">Resumes &amp; ATS Diagnostic</h3>
-                <a href="/institute/pages/6-resume-ats/ats-report.html" class="btn btn-sm btn-primary">
-                  <svg width="14" height="14"><use href="#ph-file-text"/></svg>
-                  <span>Open ATS Diagnostic</span>
-                </a>
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: var(--space-4);">
+                <div>
+                  <h3 style="font-size: 1.15rem; margin-bottom: 2px;">My Resumes Portfolio &amp; ATS Diagnostic</h3>
+                  <div class="text-xs text-muted">Upload multiple tailored resumes (.pdf, .docx, .txt) or draft/edit versions to select per company drive.</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" id="btn-open-resume-modal" class="btn btn-sm btn-primary">
+                    <svg width="14" height="14"><use href="#ph-plus"/></svg>
+                    <span>Add / Upload Resume</span>
+                  </button>
+                  <a href="/institute/pages/6-resume-ats/ats-report.html" class="btn btn-sm btn-outline">
+                    <svg width="14" height="14"><use href="#ph-file-text"/></svg>
+                    <span>ATS Studio</span>
+                  </a>
+                </div>
               </div>
               <div id="resumes-container"></div>
             </div>
@@ -248,6 +257,56 @@
       </main>
     </div>
   </div>
+
+  <!-- Add / Edit Resume Modal -->
+  <dialog id="resumeModal" class="modal-dialog" style="padding: 0; border: none; border-radius: var(--radius-card); background: transparent; max-width: 580px; width: 92%;">
+    <div class="modal-card" style="background: var(--surface); border: 2px solid var(--surface-3); border-radius: var(--radius-card); padding: var(--space-6); box-shadow: var(--shadow-dialog);">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-3); padding-bottom: var(--space-3); margin-bottom: var(--space-4);">
+        <h3 id="resume-modal-title" style="font-size: 1.15rem; margin: 0;">Upload or Create Profile Resume</h3>
+        <button type="button" id="btn-close-resume-modal" class="btn btn-sm btn-outline" style="padding: 4px 8px;">✕</button>
+      </div>
+      <form id="resumeForm" style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <input type="hidden" id="res-edit-id" value="">
+        <div>
+          <label class="form-label text-xs fw-semibold" for="res-title">Resume Label / Name *</label>
+          <input type="text" id="res-title" class="input-field" required placeholder="e.g. Backend Java & Spring Boot, Data Science Track">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+          <div>
+            <label class="form-label text-xs fw-semibold" for="res-target-role">Target Role Template</label>
+            <select id="res-target-role" class="select-field">
+              <option value="SDE_FULLTIME">SDE / Software Engineer</option>
+              <option value="CLOUD_ENGINEER">Cloud / DevOps Engineer</option>
+              <option value="DATA_SCIENTIST">Data Scientist / ML</option>
+              <option value="FRONTEND_WEB">Frontend / Full-Stack</option>
+              <option value="EMBEDDED_CORE">Embedded / Hardware Core</option>
+              <option value="INTERN_2ND_YEAR">Summer Intern</option>
+            </select>
+          </div>
+          <div id="res-file-wrap">
+            <label class="form-label text-xs fw-semibold" for="res-file">Upload File (.pdf, .docx, .txt)</label>
+            <input type="file" id="res-file" class="input-field" accept=".pdf,.docx,.txt,.md" style="padding: 6px;">
+          </div>
+        </div>
+        <div>
+          <label class="form-label text-xs fw-semibold" for="res-skills">Key Skills Highlighted (comma-separated)</label>
+          <input type="text" id="res-skills" class="input-field" placeholder="Java, Spring Boot, SQL, Docker, React, Data Structures">
+        </div>
+        <div>
+          <label class="form-label text-xs fw-semibold" for="res-content">Resume Summary / Content (required if no file uploaded)</label>
+          <textarea id="res-content" class="input-field" rows="5" placeholder="Paste resume text, projects, experience bullet points with metrics (or leave blank when uploading a PDF/DOCX file)..."></textarea>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); cursor: pointer;">
+          <input type="checkbox" id="res-is-primary" style="width: 15px; height: 15px; accent-color: var(--institute);">
+          <span>Set as Primary / Default Resume for One-Click Applications</span>
+        </label>
+        <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); border-top: 1px solid var(--surface-3); padding-top: var(--space-3);">
+          <button type="button" id="btn-cancel-resume-modal" class="btn btn-sm btn-outline">Cancel</button>
+          <button type="submit" id="btn-save-resume" class="btn btn-sm btn-primary">Save &amp; Score ATS</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <!-- Edit Profile Modal Dialog -->
   <dialog id="editProfileModal" class="modal-dialog" style="padding: 0; border: none; border-radius: var(--radius-card); background: transparent; max-width: 520px; width: 90%;">
@@ -297,12 +356,12 @@
   <div id="sprite-container" style="display: none;"></div>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
     import dossierService from '/js/student-dossier.js';
 
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
 
@@ -419,33 +478,174 @@
           };
         }
 
-        // Resumes Table
-        document.getElementById('resumes-container').innerHTML = `
-          <div class="ledger-container">
-            <table class="ledger-table" style="font-size: var(--text-xs);">
-              <thead>
-                <tr><th>Document</th><th>Target Domain</th><th>ATS Score</th><th>Status</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Primary Placement Resume (PDF)</td>
-                  <td>Software Engineering / Full Stack</td>
-                  <td style="font-variant-numeric: tabular-nums; font-weight: 600; color: var(--success);">88 / 100</td>
-                  <td><span class="chip chip-success">Verified</span></td>
-                  <td>
-                    <a href="/institute/pages/6-resume-ats/ats-report.html" class="btn btn-sm btn-outline" style="font-size: 11px;">
-                      Diagnostic &amp; Test Roles
-                    </a>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        `;
+        // Resumes Table (Multiple Resumes Portfolio)
+        await loadStudentResumesList(merged.id);
       } catch (err) {
         loader.innerHTML = ui.renderError(err.message, 'loadProfile');
       }
     }
+
+    let profileResumes = [];
+    async function loadStudentResumesList(targetSid) {
+      const container = document.getElementById('resumes-container');
+      try {
+        const res = targetSid
+          ? await api.get(`/api/resumes/student/${targetSid}`)
+          : await api.get('/api/resumes/my');
+        profileResumes = Array.isArray(res) ? res : (res?.data || []);
+      } catch {
+        profileResumes = [];
+      }
+
+      const cardLink = document.getElementById('card-resume-link');
+      if (cardLink && profileResumes.length > 0) {
+        const topR = profileResumes.find(r => r.isPrimary) || profileResumes[0];
+        cardLink.innerHTML = `
+          <a href="/institute/pages/6-resume-ats/ats-report.html?id=${topR.id}" class="btn btn-sm btn-outline" style="font-size: 11px;">
+            <svg width="12" height="12"><use href="#ph-file-text"/></svg> ${ui.escapeHtml(topR.title || 'Resume')} (${topR.atsScore ?? 0}/100)
+          </a>`;
+      }
+
+      if (profileResumes.length === 0) {
+        container.innerHTML = ui.renderEmpty('No resumes uploaded yet', 'Upload or draft tailored resumes for SDE, Cloud, Data, or Core drives.', '<button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById(\'btn-open-resume-modal\').click()">Upload First Resume</button>');
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="ledger-container">
+          <table class="ledger-table" style="font-size: var(--text-xs);">
+            <thead>
+              <tr><th>Resume Title</th><th>Target Role</th><th>Version</th><th>ATS Score</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${profileResumes.map(r => `
+                <tr>
+                  <td>
+                    <div class="fw-semibold text-ink">${ui.escapeHtml(r.title || ('Resume v' + r.version))}</div>
+                    ${r.isPrimary ? '<span class="chip chip-success" style="font-size: 10px; margin-top: 3px;">★ Primary Default</span>' : ''}
+                  </td>
+                  <td>${ui.escapeHtml(r.targetRole || 'SDE_FULLTIME')}</td>
+                  <td class="font-mono">v${r.version || 1}</td>
+                  <td style="font-variant-numeric: tabular-nums; font-weight: 700; color: ${(r.atsScore ?? 0) >= 80 ? 'var(--success)' : ((r.atsScore ?? 0) >= 60 ? 'var(--warning)' : 'var(--danger)')};">${r.atsScore ?? 0} / 100</td>
+                  <td><span class="chip chip-${r.status === 'APPROVED' ? 'success' : (r.status === 'REJECTED' ? 'danger' : 'warning')}">${ui.escapeHtml(r.status || 'PENDING')}</span></td>
+                  <td>
+                    <div class="d-flex flex-wrap gap-1">
+                      <a href="/institute/pages/6-resume-ats/ats-report.html?id=${r.id}" class="btn btn-sm btn-outline" style="font-size: 11px;">ATS Report</a>
+                      <button type="button" class="btn btn-sm btn-outline btn-edit-res" data-id="${r.id}" style="font-size: 11px;">Edit</button>
+                      ${!r.isPrimary ? `<button type="button" class="btn btn-sm btn-outline btn-primary-res" data-id="${r.id}" style="font-size: 11px;">Set Default</button>` : ''}
+                      <button type="button" class="btn btn-sm btn-outline text-danger btn-del-res" data-id="${r.id}" data-title="${ui.escapeHtml(r.title || 'Resume')}" style="font-size: 11px;">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      container.querySelectorAll('.btn-edit-res').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = profileResumes.find(x => String(x.id) === btn.dataset.id);
+          if (r) openResumeModal(r);
+        });
+      });
+
+      container.querySelectorAll('.btn-primary-res').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ok = await ui.confirm('Set Primary Resume', 'Are you sure you want to make this your default resume?', { confirmText: 'Set Primary', danger: false });
+          if (!ok) return;
+          try {
+            await api.put(`/api/resumes/${btn.dataset.id}/primary`, {});
+            ui.toast('Default primary resume updated!', 'success');
+            await loadStudentResumesList(currentStudentData?.id);
+          } catch (err) {
+            ui.toast(err.message || 'Update failed', 'danger');
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-del-res').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ok = await ui.confirm('Delete Resume', `Are you sure you want to permanently delete "${btn.dataset.title}"?`);
+          if (!ok) return;
+          try {
+            await api.delete(`/api/resumes/${btn.dataset.id}`);
+            ui.toast('Resume deleted from profile.', 'success');
+            await loadStudentResumesList(currentStudentData?.id);
+          } catch (err) {
+            ui.toast(err.message || 'Delete failed', 'danger');
+          }
+        });
+      });
+    }
+
+    const resModal = document.getElementById('resumeModal');
+    function openResumeModal(existing = null) {
+      document.getElementById('res-edit-id').value = existing ? existing.id : '';
+      document.getElementById('resume-modal-title').textContent = existing ? 'Edit Profile Resume' : 'Upload or Create Profile Resume';
+      document.getElementById('res-title').value = existing?.title || '';
+      document.getElementById('res-target-role').value = existing?.targetRole || 'SDE_FULLTIME';
+      document.getElementById('res-skills').value = existing?.skillsText || '';
+      document.getElementById('res-content').value = existing?.extractedText || '';
+      document.getElementById('res-is-primary').checked = Boolean(existing?.isPrimary);
+      document.getElementById('res-file').value = '';
+      document.getElementById('res-file-wrap').style.display = existing ? 'none' : 'block';
+      resModal.showModal();
+    }
+    document.getElementById('btn-open-resume-modal')?.addEventListener('click', () => openResumeModal(null));
+    document.getElementById('btn-close-resume-modal')?.addEventListener('click', () => resModal.close());
+    document.getElementById('btn-cancel-resume-modal')?.addEventListener('click', () => resModal.close());
+
+    document.getElementById('resumeForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('res-edit-id').value;
+      const title = document.getElementById('res-title').value.trim();
+      const targetRole = document.getElementById('res-target-role').value;
+      const skillsText = document.getElementById('res-skills').value.trim();
+      const content = document.getElementById('res-content').value.trim();
+      const isPrimary = document.getElementById('res-is-primary').checked;
+      const file = document.getElementById('res-file').files[0];
+
+      if (!title) {
+        ui.toast('Please enter a resume label.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-resume');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing & Saving...';
+      try {
+        if (editId) {
+          await api.put(`/api/resumes/${editId}`, { title, targetRole, skillsText, content, isPrimary });
+          ui.toast('Resume updated & re-scored!', 'success');
+        } else if (file) {
+          await api.upload('/api/resumes/upload', file, {
+            studentId: currentStudentData?.id || '',
+            title, targetRole, skillsText, isPrimary: String(isPrimary)
+          });
+          ui.toast('Resume uploaded & scored!', 'success');
+        } else {
+          if (!content) {
+            ui.toast('Please either attach a file or paste resume text content.', 'warning');
+            btn.disabled = false;
+            btn.textContent = 'Save & Score ATS';
+            return;
+          }
+          await api.post('/api/resumes', {
+            studentId: currentStudentData?.id || null,
+            title, targetRole, skillsText, content, isPrimary
+          });
+          ui.toast('Resume created & scored!', 'success');
+        }
+        resModal.close();
+        await loadStudentResumesList(currentStudentData?.id);
+      } catch (err) {
+        ui.toast(err.message || 'Failed to save resume', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save & Score ATS';
+      }
+    });
 
     // Modal logic for Edit Dossier
     const modal = document.getElementById('editProfileModal');

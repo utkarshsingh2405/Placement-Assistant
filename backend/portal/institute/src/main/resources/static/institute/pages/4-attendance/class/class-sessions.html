@@ -57,6 +57,14 @@
       display: block;
       margin-bottom: 2px;
     }
+    .session-filter-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr;
+      gap: var(--space-3);
+    }
+    @media (max-width: 960px) {
+      .session-filter-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="theme-ground">
@@ -107,7 +115,7 @@
         <!-- Filters Bar (Tonal Double Bezel) -->
         <div class="double-bezel mb-6">
           <div class="double-bezel-inner" style="padding: var(--space-4);">
-            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr; gap: var(--space-3);">
+            <div class="session-filter-grid">
               <!-- Search Curriculum -->
               <div style="position: relative; display: flex; align-items: center;">
                 <svg width="16" height="16" style="position: absolute; left: 12px; color: var(--muted);"><use href="#ph-magnifying-glass"/></svg>
@@ -258,15 +266,85 @@
     </div>
   </div>
 
+  <dialog class="modal-dialog" id="scheduleClassModal" style="max-width: 620px; width: 95vw; padding: 0; border: none; border-radius: var(--radius-card); background: var(--surface);">
+    <div style="background: var(--surface); border: 2px solid var(--surface-3); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-dialog);">
+      <div style="padding: var(--space-4) var(--space-6); background: var(--surface-2); border-bottom: 1px solid var(--surface-3); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--ink);">Schedule Class Attendance Session</h3>
+          <div style="font-size: 11px; color: var(--muted);">Saves new lecture slot to database and opens live attendance roster</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-close-class-modal" style="padding: 6px;">
+          <svg width="16" height="16"><use href="#ph-x"/></svg>
+        </button>
+      </div>
+      <form id="schedule-class-form" style="padding: var(--space-5) var(--space-6);">
+        <div class="form-grid g-3">
+          <div class="form-col-8">
+            <label class="form-label text-xs" for="cls-subject">Subject Name &amp; Code *</label>
+            <input id="cls-subject" type="text" class="input-field" required placeholder="e.g. CS604: Operating Systems & Concurrency">
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="cls-date">Session Date *</label>
+            <input id="cls-date" type="date" class="input-field" required>
+          </div>
+          <div class="form-col-6">
+            <label class="form-label text-xs" for="cls-faculty">Faculty Instructor *</label>
+            <input id="cls-faculty" type="text" class="input-field" required placeholder="e.g. Dr. K. S. Ramanathan">
+          </div>
+          <div class="form-col-3">
+            <label class="form-label text-xs" for="cls-start">Start Time *</label>
+            <input id="cls-start" type="time" class="input-field" required value="09:00">
+          </div>
+          <div class="form-col-3">
+            <label class="form-label text-xs" for="cls-end">End Time *</label>
+            <input id="cls-end" type="time" class="input-field" required value="10:00">
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="cls-year">Academic Year *</label>
+            <select id="cls-year" class="select-field" required>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3" selected>3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="cls-branch">Branch *</label>
+            <select id="cls-branch" class="select-field" required>
+              <option value="CSE" selected>CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+            </select>
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="cls-section">Section *</label>
+            <select id="cls-section" class="select-field" required>
+              <option value="Section A" selected>Section A</option>
+              <option value="Section B">Section B</option>
+              <option value="Section C">Section C</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-flex justify-end gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-cancel-class-modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary" id="btn-save-class-session">Save Class Session</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <div id="sprite-container" style="display: none;"></div>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
     import StudentDossierService from '/js/student-dossier.js';
 
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
 
@@ -276,8 +354,8 @@
 
     ui.initLayout('attendance-class');
 
-    // Structured curriculum class sessions master database
-    const masterSessions = [
+    // Curriculum + DB class sessions
+    const fallbackMasterSessions = [
       {
         id: 1,
         code: "CS601",
@@ -462,7 +540,7 @@
                 </td>
                 <td>
                   <span class="chip chip-success" style="font-size: 11px;">
-                    ${item.attendedCount} / ${item.totalEnrolled} (${item.attendanceRate}%)
+                    ${item.totalEnrolled > 0 ? `${item.attendedCount} / ${item.totalEnrolled} (${item.attendanceRate}%)` : 'Ready to Mark'}
                   </span>
                 </td>
                 <td style="text-align: right;">
@@ -529,7 +607,94 @@
     sectionSelect.addEventListener('change', renderSessions);
     roomSelect.addEventListener('change', renderSessions);
 
-    renderSessions();
+    let masterSessions = [];
+
+    function mapDbClassSession(s) {
+      const codeMatch = (s.subject || '').match(/^([A-Z]{2,4}\d{3})[\s:-]+(.*)$/i);
+      const code = codeMatch ? codeMatch[1].toUpperCase() : `CLS-${s.id}`;
+      const title = codeMatch ? codeMatch[2].trim() : (s.subject || 'Class Session');
+      const total = Number(s.totalEnrolledStudents || 0);
+      const present = Number(s.attendedCount || 0);
+      const rate = total > 0 ? ((present * 100) / total).toFixed(1) : '100.0';
+      const sec = (s.section && !s.section.toLowerCase().startsWith('section')) ? `Section ${s.section}` : (s.section || 'Section A');
+      return {
+        id: s.id,
+        code,
+        subject: title,
+        faculty: s.faculty || 'Department Faculty',
+        year: Number(s.year || 3),
+        branch: s.branch || 'CSE',
+        section: sec,
+        roomNo: 'Hall 304',
+        roomName: `Hall 304 • ${s.sessionDate || ''}`.trim(),
+        timing: `${s.startTime || '09:00'} – ${s.endTime || '10:00'}`,
+        day: s.sessionDate || 'Scheduled',
+        totalEnrolled: total,
+        attendedCount: present,
+        attendanceRate: rate
+      };
+    }
+
+    async function loadClassSessions() {
+      try {
+        const res = await api.get('/api/class/sessions');
+        const dbList = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
+        masterSessions = dbList.length > 0 ? dbList.map(mapDbClassSession) : [...fallbackMasterSessions];
+      } catch {
+        masterSessions = [...fallbackMasterSessions];
+      }
+      renderSessions();
+    }
+
+    const classModal = document.getElementById('scheduleClassModal');
+    const canScheduleClass = ['ADMIN', 'TPO', 'DIRECTOR'].includes(auth.getUser()?.role);
+    const openNewClassBtn = document.getElementById('btn-open-new-class');
+    if (!canScheduleClass && openNewClassBtn) {
+      openNewClassBtn.style.display = 'none';
+    }
+    openNewClassBtn?.addEventListener('click', () => {
+      document.getElementById('schedule-class-form').reset();
+      const todayIso = new Date().toISOString().split('T')[0];
+      document.getElementById('cls-date').value = todayIso;
+      document.getElementById('cls-start').value = '09:00';
+      document.getElementById('cls-end').value = '10:00';
+      classModal.showModal();
+    });
+    document.getElementById('btn-close-class-modal')?.addEventListener('click', () => classModal.close());
+    document.getElementById('btn-cancel-class-modal')?.addEventListener('click', () => classModal.close());
+
+    document.getElementById('schedule-class-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-class-session');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const payload = {
+          subject: document.getElementById('cls-subject').value.trim(),
+          faculty: document.getElementById('cls-faculty').value.trim(),
+          sessionDate: document.getElementById('cls-date').value,
+          startTime: document.getElementById('cls-start').value.slice(0, 5),
+          endTime: document.getElementById('cls-end').value.slice(0, 5),
+          branch: document.getElementById('cls-branch').value,
+          year: parseInt(document.getElementById('cls-year').value, 10),
+          section: document.getElementById('cls-section').value
+        };
+        await api.post('/api/class/sessions', payload);
+        ui.toast(`Scheduled "${payload.subject}" successfully!`, 'success');
+        classModal.close();
+        yearSelect.value = String(payload.year);
+        branchSelect.value = payload.branch;
+        sectionSelect.value = '';
+        await loadClassSessions();
+      } catch (err) {
+        ui.toast(err.message || 'Failed to schedule class session', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Class Session';
+      }
+    });
+
+    loadClassSessions();
   </script>
 </body>
 </html>

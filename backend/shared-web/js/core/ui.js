@@ -6,14 +6,16 @@
 import auth from './auth.js';
 import theme from './theme.js';
 import domainSwitcher from '../shell/domain-switcher.js';
+import aiAssistant from '../components/ai-assistant.js?v=4';
 
 class UIManager {
   initLayout(activePageKey = '') {
     const user = auth.getUser();
     const role = user?.role || 'STUDENT';
 
-    // Ensure SVG Sprite is present in DOM for reliable icon rendering
+    // Ensure SVG Sprite & Official Brand Favicon are present in DOM
     this.injectSprite();
+    this.ensureFavicon();
 
     // Inject Sidebar / App Rail
     const sidebarContainer = document.getElementById('sidebar-container');
@@ -66,6 +68,34 @@ class UIManager {
         window.location.href = isPlacement ? '/placement/dashboard.html' : '/institute/dashboard.html';
       }
     });
+
+    // Mount floating bottom-left Role-Scoped AI Assistant
+    aiAssistant.init();
+  }
+
+  ensureFavicon() {
+    if (!document.querySelector('link[rel="icon"]')) {
+      const icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.type = 'image/jpeg';
+      icon.href = '/assets/brand/logo-emblem-gold.jpg';
+      document.head.appendChild(icon);
+    }
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+      const apple = document.createElement('link');
+      apple.rel = 'apple-touch-icon';
+      apple.href = '/assets/brand/logo-emblem-gold.jpg';
+      document.head.appendChild(apple);
+    }
+    if (!document.getElementById('pa-brand-guard-css')) {
+      const style = document.createElement('style');
+      style.id = 'pa-brand-guard-css';
+      style.textContent = `
+        html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+        html[data-theme="dark"] .brand-img-light { display: none !important; }
+      `;
+      document.head.appendChild(style);
+    }
   }
 
   async injectSprite() {
@@ -82,18 +112,20 @@ class UIManager {
       document.body.insertBefore(div, document.body.firstChild);
     };
     try {
-      const cached = sessionStorage.getItem('pa_svg_sprite_v1');
-      if (cached && cached.includes('<svg') && cached.includes('symbol')) {
+      sessionStorage.removeItem('pa_svg_sprite_v1');
+      sessionStorage.removeItem('pa_svg_sprite_v2');
+      const cached = sessionStorage.getItem('pa_svg_sprite_v3');
+      if (cached && cached.includes('<svg') && cached.includes('ph-buildings') && cached.includes('ph-id-card')) {
         mount(cached);
         return;
       }
     } catch {}
     const candidates = [
-      '/icons/sprite.svg',
-      '/institute/icons/sprite.svg',
-      '/placement/icons/sprite.svg',
-      '../icons/sprite.svg',
-      'icons/sprite.svg'
+      '/icons/sprite.svg?v=3',
+      '/institute/icons/sprite.svg?v=3',
+      '/placement/icons/sprite.svg?v=3',
+      '../icons/sprite.svg?v=3',
+      'icons/sprite.svg?v=3'
     ];
     for (const url of candidates) {
       try {
@@ -101,7 +133,7 @@ class UIManager {
         if (resp.ok) {
           const svgText = await resp.text();
           if (svgText.includes('<svg') && svgText.includes('symbol')) {
-            try { sessionStorage.setItem('pa_svg_sprite_v1', svgText); } catch {}
+            try { sessionStorage.setItem('pa_svg_sprite_v3', svgText); } catch {}
             mount(svgText);
             return;
           }
@@ -131,8 +163,12 @@ class UIManager {
       <header class="app-topbar">
         <div style="display: flex; align-items: center; gap: var(--space-3);">
           <button id="sidebar-toggle" class="btn btn-sm btn-outline hide-on-desktop" type="button" aria-label="Toggle Navigation">
-            <svg width="18" height="18"><use href="#ph-arrow-right"/></svg>
+            <svg width="18" height="18"><use href="#ph-list"/></svg>
           </button>
+
+          <a href="/choose-domain.html" class="brand-wordmark hide-on-desktop" title="${isPlacement ? 'Placement Secretariat — Placement Hub' : 'Placement Secretariat — Institute Desk'}" style="text-decoration:none;">
+            <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="28" height="28" style="width:28px;height:28px;max-width:28px;max-height:28px;object-fit:cover;border-radius:7px;background:#fff;border:1.5px solid var(--accent);flex-shrink:0;">
+          </a>
 
           <!-- Explicit Back Button for Universal Navigation -->
           <button id="nav-back-btn" class="btn btn-sm btn-outline" title="Return to previous screen" type="button" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-weight: 500;">
@@ -240,11 +276,15 @@ class UIManager {
 
     return `
       <aside class="app-rail">
-        <div style="padding: var(--space-5) var(--space-4); border-bottom: 1px solid var(--surface-3);">
-          <div class="brand-wordmark">
-            <span class="brand-dot"></span>
-            <span>Institute Academic</span>
-          </div>
+        <div style="height: 64px; min-height: 64px; padding: 0 14px; border-bottom: 1px solid var(--surface-3); border-left: 3px solid var(--institute); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface);">
+          <a href="/institute/dashboard.html" class="brand-wordmark" style="text-decoration: none; min-width: 0; gap: 9px;" title="Institute Portal — Placement Secretariat">
+            <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;border:1.5px solid var(--institute);flex-shrink:0;">
+            <div style="line-height: 1.15; min-width: 0;">
+              <div style="font-size: 13.5px;">Institute</div>
+              <div style="font-size: 10px; font-weight: 500; color: var(--muted);">Placement Secretariat</div>
+            </div>
+          </a>
+          <span style="font-size:9px;font-weight:700;letter-spacing:0.05em;padding:3px 7px;border-radius:999px;background:rgba(140,36,51,0.12);color:var(--institute);white-space:nowrap;flex-shrink:0;">INSTITUTE</span>
         </div>
         <div style="flex: 1; overflow-y: auto; padding: var(--space-3) 0;">
           <div class="nav-rail-section">${isStudent ? 'Candidate Console' : 'Academic Registry'}</div>
@@ -293,11 +333,15 @@ class UIManager {
 
     return `
       <aside class="app-rail">
-        <div style="padding: var(--space-5) var(--space-4); border-bottom: 1px solid var(--surface-3);">
-          <div class="brand-wordmark">
-            <span class="brand-dot"></span>
-            <span>Placement Season</span>
-          </div>
+        <div style="height: 64px; min-height: 64px; padding: 0 14px; border-bottom: 1px solid var(--surface-3); border-left: 3px solid var(--placement); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface);">
+          <a href="/placement/dashboard.html" class="brand-wordmark" style="text-decoration: none; min-width: 0; gap: 9px;" title="Placement Portal — Placement Secretariat">
+            <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;border:1.5px solid var(--placement);flex-shrink:0;">
+            <div style="line-height: 1.15; min-width: 0;">
+              <div style="font-size: 13.5px;">Placement</div>
+              <div style="font-size: 10px; font-weight: 500; color: var(--muted);">Placement Secretariat</div>
+            </div>
+          </a>
+          <span style="font-size:9px;font-weight:700;letter-spacing:0.05em;padding:3px 7px;border-radius:999px;background:rgba(14,107,92,0.12);color:var(--placement);white-space:nowrap;flex-shrink:0;">DRIVES</span>
         </div>
         <div style="flex: 1; overflow-y: auto; padding: var(--space-3) 0;">
           <div class="nav-rail-section">${isStudent ? 'Candidate Console' : 'Live Operations'}</div>
@@ -387,7 +431,7 @@ class UIManager {
     this.showToast(msg, 'error');
   }
 
-  confirm(arg1, arg2 = '') {
+  confirm(arg1, arg2 = '', options = {}) {
     return new Promise((resolve) => {
       let title = 'Confirmation Required';
       let message = arg1;
@@ -400,6 +444,9 @@ class UIManager {
           title = arg2;
         }
       }
+      const confirmText = options?.confirmText || 'Confirm';
+      const cancelText = options?.cancelText || 'Cancel';
+      const btnClass = options?.danger === false ? 'btn-primary' : 'btn-danger';
 
       const dialog = document.createElement('dialog');
       dialog.className = 'custom-dialog';
@@ -408,15 +455,15 @@ class UIManager {
           <div class="dialog-header p-4 border-bottom d-flex justify-between align-center">
             <h3 class="text-base fw-bold mb-0 text-ink">${this.escapeHtml(title)}</h3>
             <button type="button" class="btn-icon" id="confirm-x" aria-label="Close">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"/></svg>
+              <svg class="icon icon-sm"><use href="#ph-x"/></svg>
             </button>
           </div>
           <div class="dialog-body p-5">
             <p style="color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; margin-bottom: 0;">${this.escapeHtml(message)}</p>
           </div>
           <div class="dialog-footer p-4 border-top d-flex justify-end gap-2 surface-ground">
-            <button class="btn btn-secondary btn-sm" id="confirm-cancel">Cancel</button>
-            <button class="btn btn-danger btn-sm" id="confirm-ok">Confirm</button>
+            <button class="btn btn-secondary btn-sm" id="confirm-cancel">${this.escapeHtml(cancelText)}</button>
+            <button class="btn ${btnClass} btn-sm" id="confirm-ok">${this.escapeHtml(confirmText)}</button>
           </div>
         </div>
       `;

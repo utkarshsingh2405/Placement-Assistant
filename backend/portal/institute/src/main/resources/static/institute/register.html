@@ -9,6 +9,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
   <title>Portal Registration &amp; Account Provisioning &mdash; Placement Secretariat</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
   
   <!-- Design System CSS -->
   <link rel="stylesheet" href="/css/00-tokens.css">
@@ -119,7 +120,7 @@
     <div class="auth-scene">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <a href="/" class="brand-wordmark" style="color: #FFFFFF;">
-          <span class="brand-dot" style="background-color: var(--brass);"></span>
+          <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;">
           <span>Placement Secretariat</span>
         </a>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -139,28 +140,28 @@
         <div class="notice-chit chit-urgent" id="scene-chit" style="max-width: 420px; background: #121C1F; border-color: #24343B; color: #E8EEEC; box-shadow: 0 12px 32px rgba(0,0,0,0.5);">
           <div class="chit-pin"></div>
           <div id="scene-tag" style="font-size: 11px; color: var(--brass); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding-top: 4px;">
-            STUDENT ONBOARDING &bull; 2026
+            STUDENT REGISTRATION
           </div>
           <h3 id="scene-heading" style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; color: #FFFFFF; margin-bottom: var(--space-2);">
-            Linked to your academic ledger.
+            Synced with academic records.
           </h3>
           <p id="scene-desc" style="font-size: var(--text-sm); color: #B9C6C9; line-height: 1.5; margin-bottom: var(--space-3);">
-            Entering your college roll number cross-checks your registration in the institute master repository automatically.
+            Entering your college roll number verifies your profile directly against the institute student directory.
           </p>
           <div id="scene-badge" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px 14px; font-size: 11px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-              <span style="color: #A0B0B4;">Authentication Authority:</span>
+              <span style="color: #A0B0B4;">Account Status:</span>
               <span class="chip chip-success" style="font-size: 10px; padding: 1px 6px;">VERIFIED</span>
             </div>
-            <div style="color: #FFFFFF; font-weight: 600;" id="scene-role-title">National Institutional Registry</div>
-            <div style="color: #8E9FA4;" id="scene-sub-info">Role-based token provisioning and instant access</div>
+            <div style="color: #FFFFFF; font-weight: 600;" id="scene-role-title">Academic Directory Sync</div>
+            <div style="color: #8E9FA4;" id="scene-sub-info">Role-based portal registration</div>
           </div>
         </div>
       </div>
 
       <div style="font-size: var(--text-xs); color: #6E7F85; display: flex; justify-content: space-between; align-items: center;">
-        <span>National Institutional Ranking Framework</span>
-        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">CREDENTIAL GENERATOR</span>
+        <span>Training &amp; Placement Cell</span>
+        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">ACCOUNT SETUP</span>
       </div>
     </div>
 
@@ -284,7 +285,7 @@
     import theme from '/js/core/theme.js';
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;
@@ -339,14 +340,14 @@
         btnText.textContent = 'Create Student Account';
         labelTerms.textContent = 'I confirm this roll number belongs to me in the Academic Institute records.';
 
-        sceneTag.textContent = 'STUDENT ONBOARDING • 2026';
-        sceneHeading.textContent = 'Linked to your academic ledger.';
-        sceneDesc.textContent = 'Entering your college roll number cross-checks your registration in the institute master repository automatically.';
-        sceneRoleTitle.textContent = 'Candidate Academic Ledger';
-        sceneSubInfo.textContent = 'Automated CGPA verification and stage eligibility';
+        sceneTag.textContent = 'STUDENT REGISTRATION';
+        sceneHeading.textContent = 'Synced with academic records.';
+        sceneDesc.textContent = 'Entering your college roll number verifies your profile against the institute student directory.';
+        sceneRoleTitle.textContent = 'Student Profile Sync';
+        sceneSubInfo.textContent = 'Automatic CGPA verification and drive eligibility';
       } else if (role === 'TPO') {
         formHeading.textContent = 'Register Placement Officer.';
-        formSubheading.textContent = 'Provision your Training & Placement Officer credentials with full operational controls.';
+        formSubheading.textContent = 'Create Training & Placement Officer credentials for drive operations.';
         studentGrid.style.display = 'none';
         staffEmailGroup.style.display = 'block';
         staffExtraGrid.style.display = 'grid';
@@ -356,18 +357,18 @@
         staffEmailInput.required = true;
         labelStaffCode.textContent = 'TPO Officer Code';
         staffCodeInput.placeholder = 'e.g. TPO-2026';
-        departmentInput.value = 'Training & Placement Secretariat';
+        departmentInput.value = 'Training & Placement Office';
         btnText.textContent = 'Create TPO Account';
         labelTerms.textContent = 'I certify that I am a designated Training & Placement official of this institution.';
 
-        sceneTag.textContent = 'SECRETARIAT DESK • EXECUTIVE';
-        sceneHeading.textContent = 'Direct Season Control.';
-        sceneDesc.textContent = 'Manage enterprise drives, interview pipelines, candidate qualifications, classroom registers, and results.';
-        sceneRoleTitle.textContent = 'Training & Placement Secretariat';
-        sceneSubInfo.textContent = 'Full campaign coordination, round scheduling, and offer slates';
+        sceneTag.textContent = 'PLACEMENT OFFICE';
+        sceneHeading.textContent = 'Placement Drive Coordination.';
+        sceneDesc.textContent = 'Manage company drives, interview rounds, student eligibility, attendance records, and results.';
+        sceneRoleTitle.textContent = 'Training & Placement Office';
+        sceneSubInfo.textContent = 'Drive scheduling, shortlisting, and offer tracking';
       } else if (role === 'DIRECTOR') {
         formHeading.textContent = 'Register Director Account.';
-        formSubheading.textContent = 'Provision campus directorate credentials with complete institutional and placement oversight.';
+        formSubheading.textContent = 'Create directorate credentials for institutional and placement administration.';
         studentGrid.style.display = 'none';
         staffEmailGroup.style.display = 'block';
         staffExtraGrid.style.display = 'grid';
@@ -375,17 +376,17 @@
         rollInput.required = false;
         studentEmailInput.required = false;
         staffEmailInput.required = true;
-        labelStaffCode.textContent = 'Executive Directorate Code';
+        labelStaffCode.textContent = 'Directorate Code';
         staffCodeInput.placeholder = 'e.g. DIR-01';
-        departmentInput.value = 'Campus Directorate & Executive Leadership';
+        departmentInput.value = 'Campus Directorate';
         btnText.textContent = 'Create Director Account';
-        labelTerms.textContent = 'I certify executive authority for campus directorate administration.';
+        labelTerms.textContent = 'I certify authorization for institutional placement administration.';
 
-        sceneTag.textContent = 'DIRECTORATE • FULL SYSTEM AUTHORITY';
-        sceneHeading.textContent = 'Complete Institutional Governance.';
-        sceneDesc.textContent = 'Dual-pillar governance covering the academic ledger, audit trails, user management, and corporate recruitment.';
-        sceneRoleTitle.textContent = 'Executive Directorate Oversight';
-        sceneSubInfo.textContent = 'Executive administrative credentials with complete CRUD authority';
+        sceneTag.textContent = 'DIRECTORATE ACCESS';
+        sceneHeading.textContent = 'Institutional Placement Oversight.';
+        sceneDesc.textContent = 'Manage academic records, audit logs, user accounts, and campus recruitment drives.';
+        sceneRoleTitle.textContent = 'Directorate Administration';
+        sceneSubInfo.textContent = 'Full access to academic and placement management';
       } else if (role === 'COMPANY') {
         formHeading.textContent = 'Register Corporate Recruiter.';
         formSubheading.textContent = 'Register your enterprise organization to discover and interview top graduating talent.';

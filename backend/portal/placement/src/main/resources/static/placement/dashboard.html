@@ -216,10 +216,10 @@
   <script type="module">
     import auth from '/js/core/auth.js';
     import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import ui from '/js/core/ui.js?v=3';
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;

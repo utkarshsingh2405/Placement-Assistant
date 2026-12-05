@@ -8,19 +8,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
-  <title>Offline — Placement Assistance Portal</title>
+  <title>Offline — Placement Secretariat Portal</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
   
   <link rel="stylesheet" href="/css/00-tokens.css">
   <link rel="stylesheet" href="/css/01-reset.css">
   <link rel="stylesheet" href="/css/02-typography.css">
   <link rel="stylesheet" href="/css/03-layout.css">
   <link rel="stylesheet" href="/css/04-components.css">
+  <style>
+    html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+    html[data-theme="dark"] .brand-img-light { display: none !important; }
+  </style>
 </head>
 <body style="display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: var(--space-6);">
   <div class="grain-overlay"></div>
 
   <div class="double-bezel" style="max-width: 480px; width: 100%;">
     <div class="double-bezel-inner" style="text-align: center; padding: var(--space-8);">
+      <div style="margin-bottom: var(--space-4);">
+        <img src="/assets/brand/logo-stacked-light.jpg" alt="Placement Secretariat" width="76" height="76" class="brand-img-light" style="width:76px;height:76px;max-width:76px;max-height:76px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,43,0.3);">
+        <img src="/assets/brand/logo-stacked-dark.jpg" alt="Placement Secretariat" width="76" height="76" class="brand-img-dark" style="width:76px;height:76px;max-width:76px;max-height:76px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,43,0.3);">
+      </div>
       <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-4); color: var(--muted);">
         <svg width="28" height="28"><use href="#ph-broadcast"/></svg>
       </div>
@@ -39,7 +48,7 @@
 
   <div id="sprite-container" style="display: none;"></div>
   <script>
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
   </script>

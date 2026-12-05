@@ -65,6 +65,23 @@ public class UnifiedInstituteClient implements InstituteClient {
     }
 
     @Override
+    public Optional<StudentDto> getStudentByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            var resp = integrationController.getStudentByEmail(email.trim());
+            IntegrationStudentDto dto = resp.getBody() != null ? resp.getBody().getData() : null;
+            return Optional.ofNullable(dto).map(this::toStudentDto);
+        } catch (NotFoundException ex) {
+            return Optional.empty();
+        } catch (Exception ex) {
+            log.warn("In-JVM institute lookup error for email {}: {}", email, ex.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public List<StudentDto> getEligibleStudentsForDrive(Long driveId) {
         try {
             var resp = integrationController.getEligibleStudentsForDrive(driveId);
@@ -140,6 +157,34 @@ public class UnifiedInstituteClient implements InstituteClient {
         } catch (Exception ex) {
             log.warn("In-JVM institute lookup error for student resume {}: {}", studentId, ex.getMessage());
             return stubFallback.getApprovedResume(studentId);
+        }
+    }
+
+    @Override
+    public List<ResumeDto> getStudentResumes(Long studentId) {
+        try {
+            var resp = integrationController.getStudentResumes(studentId);
+            List<IntegrationResumeDto> list = resp.getBody() != null ? resp.getBody().getData() : null;
+            return list == null ? Collections.emptyList() : list.stream().map(this::toResumeDto).toList();
+        } catch (NotFoundException ex) {
+            return Collections.emptyList();
+        } catch (Exception ex) {
+            log.warn("In-JVM institute lookup error for student resumes {}: {}", studentId, ex.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    @Override
+    public Optional<ResumeDto> getResumeById(Long resumeId) {
+        try {
+            var resp = integrationController.getResumeById(resumeId);
+            IntegrationResumeDto dto = resp.getBody() != null ? resp.getBody().getData() : null;
+            return Optional.ofNullable(dto).map(this::toResumeDto);
+        } catch (NotFoundException ex) {
+            return Optional.empty();
+        } catch (Exception ex) {
+            log.warn("In-JVM institute lookup error for resume {}: {}", resumeId, ex.getMessage());
+            return Optional.empty();
         }
     }
 
@@ -243,12 +288,16 @@ public class UnifiedInstituteClient implements InstituteClient {
 
     private ResumeDto toResumeDto(IntegrationResumeDto r) {
         return ResumeDto.builder()
+                .id(r.id())
                 .studentId(r.studentId())
                 .rollNo(r.rollNo())
+                .title(r.title())
+                .targetRole(r.targetRole())
                 .fileUrl(r.resumeUrl())
                 .atsScore(r.atsScore())
                 .status(r.status() != null ? r.status().name() : null)
                 .version(r.version())
+                .isPrimary(r.isPrimary())
                 .build();
     }
 

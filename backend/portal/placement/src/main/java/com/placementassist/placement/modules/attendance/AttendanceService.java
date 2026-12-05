@@ -52,7 +52,7 @@ public class AttendanceService {
         if (studentOpt.isPresent()) {
             StudentDto s = studentOpt.get();
             studentId = s.getId();
-            if (studentName == null || studentName.isBlank()) {
+            if (studentName == null || studentName.isBlank() || studentName.startsWith("Candidate ")) {
                 studentName = s.getName();
             }
         }

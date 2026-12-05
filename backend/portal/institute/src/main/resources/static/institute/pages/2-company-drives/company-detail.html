@@ -44,7 +44,7 @@
                 Official Corporate Partner &bull;
                 <a href="#" target="_blank" rel="noopener noreferrer" id="company-website" class="text-institute text-decoration-none fw-semibold">
                   <span>Visit Portal</span>
-                  <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                  <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                 </a>
               </p>
             </div>
@@ -108,7 +108,8 @@
         loader.innerHTML = ui.renderLoader('Loading company profile...');
 
         try {
-          const company = await api.get(`/api/companies/${companyId}`);
+          const companyRes = await api.get(`/api/companies/${companyId}`);
+          const company = companyRes?.data || companyRes;
           loader.classList.add('d-none');
           content.classList.remove('d-none');
 
@@ -134,8 +135,9 @@
       async function loadCompanyDrives(cId) {
         const container = document.getElementById('company-drives-container');
         try {
-          const res = await api.get('/api/drives', { companyId: cId, size: 50 });
-          const drives = res.content || [];
+          const res = await api.get('/api/drives', { size: 50 });
+          const allDrives = res?.data?.content || res?.content || (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
+          const drives = allDrives.filter(d => String(d.companyId || d.company?.id || '') === String(cId));
 
           document.getElementById('company-drives-count').textContent = drives.length;
 
@@ -166,7 +168,7 @@
                     <a href="/institute/pages/2-company-drives/drive-detail.html?id=${d.id}" class="btn-pill-nested">
                       <span>View</span>
                       <span class="btn-nested-circle">
-                        <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                       </span>
                     </a>
                   </div>

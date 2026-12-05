@@ -83,7 +83,7 @@
                 </div>
                 <div class="form-col-4 d-flex align-end">
                   <button type="button" class="btn btn-secondary w-100" id="btn-open-company-modal">
-                    <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+                    <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
                     New Company
                   </button>
                 </div>
@@ -203,7 +203,7 @@
           <div class="d-flex justify-between align-center mb-4">
             <h2 class="text-base fw-bold text-ink">Add Recruiting Enterprise</h2>
             <button type="button" class="btn-icon" id="btn-close-company-modal" aria-label="Close">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#x"></use></svg>
             </button>
           </div>
           <form id="new-company-form">
@@ -240,11 +240,11 @@
   </div>
 
   <script type="module">
-    import auth from '/js/auth.js';
-    import api from '/js/api.js';
-    import ui from '/js/ui.js';
+    import auth from '/js/core/auth.js';
+    import api from '/js/core/api.js';
+    import ui from '/js/core/ui.js?v=3';
 
-    if (!auth.requireAuth(['ADMIN', 'TPO'])) {
+    if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR'])) {
       // restricted
     } else {
       ui.initLayout('drives');
@@ -275,27 +275,29 @@
 
       async function loadCompanies(selectedId = null) {
         try {
-          const companies = await api.get('/api/companies');
+          const res = await api.get('/api/companies', { size: 100 });
+          const companies = res?.data?.content || res?.content || (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
           const select = document.getElementById('companyId');
           select.innerHTML = '<option value="">Choose Company...</option>';
           companies.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.id;
-            opt.textContent = c.name;
-            if (selectedId && c.id == selectedId) opt.selected = true;
+            opt.textContent = c.industry ? `${c.name} (${c.industry})` : c.name;
+            if (selectedId && String(c.id) === String(selectedId)) opt.selected = true;
             select.appendChild(opt);
           });
         } catch (err) {
-          ui.showToast('Could not load companies: ' + err.message, 'danger');
+          ui.toast('Could not load companies: ' + err.message, 'danger');
         }
       }
 
       async function loadDriveDetails(id) {
         try {
-          const drive = await api.get(`/api/drives/${id}`);
-          document.getElementById('companyId').value = drive.companyId || '';
+          const res = await api.get(`/api/drives/${id}`);
+          const drive = res?.data || res;
+          document.getElementById('companyId').value = drive.companyId || drive.company?.id || '';
           document.getElementById('title').value = drive.title || '';
-          document.getElementById('roles').value = drive.roles || '';
+          document.getElementById('roles').value = Array.isArray(drive.roles) ? drive.roles.join(', ') : (drive.roles || '');
           document.getElementById('location').value = drive.location || '';
           document.getElementById('packageMin').value = drive.packageMin || '';
           document.getElementById('packageMax').value = drive.packageMax || '';
@@ -314,7 +316,7 @@
             cb.checked = branches.includes(cb.value);
           });
         } catch (err) {
-          ui.showToast('Failed to load drive: ' + err.message, 'danger');
+          ui.toast('Failed to load drive: ' + err.message, 'danger');
         }
       }
 
@@ -330,12 +332,14 @@
         };
 
         try {
-          const created = await api.post('/api/companies', payload);
-          ui.showToast(`Company "${created.name}" created successfully!`);
+          const res = await api.post('/api/companies', payload);
+          const created = res?.data || res;
+          ui.toast(`Company "${created.name || payload.name}" created successfully!`, 'success');
           companyModal.classList.remove('show');
-          await loadCompanies(created.id);
+          document.getElementById('new-company-form').reset();
+          await loadCompanies(created?.id);
         } catch (err) {
-          ui.showToast(err.message || 'Failed to create company', 'danger');
+          ui.toast(err.message || 'Failed to create company', 'danger');
         }
       });
 
@@ -348,19 +352,34 @@
           return;
         }
 
-        const selectedBranches = Array.from(document.querySelectorAll('.branch-check:checked')).map(cb => cb.value).join(',');
+        const selectedBranches = Array.from(document.querySelectorAll('.branch-check:checked')).map(cb => cb.value);
+        const rolesArr = document.getElementById('roles').value.split(',').map(s => s.trim()).filter(Boolean);
+        const compVal = document.getElementById('companyId').value;
+
+        if (!compVal) {
+          ui.toast('Please select a recruiting company.', 'warning');
+          return;
+        }
+        if (rolesArr.length === 0) {
+          ui.toast('Please enter at least one role.', 'warning');
+          return;
+        }
+        if (selectedBranches.length === 0) {
+          ui.toast('Please select at least one eligible branch.', 'warning');
+          return;
+        }
 
         const payload = {
-          companyId: parseInt(document.getElementById('companyId').value, 10),
+          companyId: parseInt(compVal, 10),
           title: document.getElementById('title').value.trim(),
           description: document.getElementById('description').value.trim() || null,
-          roles: document.getElementById('roles').value.trim(),
+          roles: rolesArr,
           packageMin: document.getElementById('packageMin').value ? parseFloat(document.getElementById('packageMin').value) : null,
           packageMax: document.getElementById('packageMax').value ? parseFloat(document.getElementById('packageMax').value) : null,
-          eligibilityCgpa: document.getElementById('eligibilityCgpa').value ? parseFloat(document.getElementById('eligibilityCgpa').value) : null,
-          eligibleBranches: selectedBranches || null,
+          eligibilityCgpa: document.getElementById('eligibilityCgpa').value ? parseFloat(document.getElementById('eligibilityCgpa').value) : 6.0,
+          eligibleBranches: selectedBranches,
           maxBacklogs: document.getElementById('maxBacklogs').value ? parseInt(document.getElementById('maxBacklogs').value, 10) : 0,
-          driveDate: document.getElementById('driveDate').value || null,
+          driveDate: document.getElementById('driveDate').value || document.getElementById('lastDateToApply').value,
           lastDateToApply: document.getElementById('lastDateToApply').value,
           location: document.getElementById('location').value.trim() || null,
           status: document.getElementById('status').value

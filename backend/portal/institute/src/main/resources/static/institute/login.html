@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
-  <title>Sign In — Placement Assistance Portal</title>
+  <title>Sign In — Placement Secretariat Portal</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
   
   <!-- Design System CSS -->
     <script>
@@ -114,7 +115,7 @@
     <div class="auth-scene">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <a href="/" class="brand-wordmark" style="color: #FFFFFF;">
-          <span class="brand-dot" style="background-color: var(--brass);"></span>
+          <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;">
           <span>Placement Secretariat</span>
         </a>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -157,8 +158,8 @@
       </div>
 
       <div style="font-size: var(--text-xs); color: #6E7F85; display: flex; justify-content: space-between; align-items: center;">
-        <span>National Institutional Ranking Framework</span>
-        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">SESSION 2026 ACTIVE</span>
+        <span>Training &amp; Placement Cell</span>
+        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">PLACEMENT 2026</span>
       </div>
     </div>
 
@@ -265,7 +266,7 @@
     import theme from '/js/core/theme.js';
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;
@@ -302,22 +303,22 @@
         labelEmail.textContent = 'College Email or Roll Number';
         emailInput.placeholder = 'aarav@college.edu';
         hintEmail.textContent = 'Personalized institutional candidate login';
-        sceneBadge.textContent = 'STUDENT CANDIDATE DESK • 2026';
-        sceneTitle.textContent = 'Round by round to your offer.';
-        sceneDesc.textContent = 'Access your personalized hall ticket, eligible enterprise recruitment cycles, CRT attendance, and official offer status.';
+        sceneBadge.textContent = 'STUDENT PORTAL';
+        sceneTitle.textContent = 'Track your drives and applications.';
+        sceneDesc.textContent = 'Access your personalized hall ticket, eligible campus recruitment cycles, CRT attendance, and offer updates.';
         sceneStudentBadge.style.display = 'block';
         if (signupContainer) {
           signupContainer.innerHTML = 'New candidate? <a href="/register.html?role=STUDENT" style="color: var(--accent); font-weight: 600;">Create Candidate Account &rarr;</a>';
         }
       } else if (role === 'DIRECTOR') {
-        authTitle.textContent = 'Secretariat Desk.';
-        authSubtitle.textContent = 'Campus Director and Training & Placement Officer executive workspace with full CRUD controls.';
-        labelEmail.textContent = 'Executive Email Address';
+        authTitle.textContent = 'Staff & TPO Portal.';
+        authSubtitle.textContent = 'Director and Training & Placement Officer sign in for placement administration.';
+        labelEmail.textContent = 'Staff Email Address';
         emailInput.placeholder = 'director@college.edu';
         hintEmail.textContent = 'Institutional administrative credential';
-        sceneBadge.textContent = 'DIRECTORATE & TPO EXECUTIVE OVERSIGHT';
-        sceneTitle.textContent = 'Full System Oversight & Control.';
-        sceneDesc.textContent = 'Manage master drives, candidate pipelines, eligibility criteria, test schedules, classroom sessions, and official appointments.';
+        sceneBadge.textContent = 'ADMINISTRATION';
+        sceneTitle.textContent = 'Drive & Student Administration.';
+        sceneDesc.textContent = 'Manage company drives, student eligibility, test schedules, attendance sessions, and final results.';
         sceneStudentBadge.style.display = 'none';
         if (signupContainer) {
           signupContainer.innerHTML = 'Need an official secretariat ID? <a href="/register.html?role=TPO" style="color: var(--institute); font-weight: 600;">Register TPO / Director ID &rarr;</a>';

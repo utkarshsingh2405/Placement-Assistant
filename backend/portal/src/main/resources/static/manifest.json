@@ -1,23 +1,23 @@
 {
-  "name": "Placement Assistant Enterprise Platform",
-  "short_name": "PlacementAssistant",
+  "name": "Placement Secretariat Portal",
+  "short_name": "Secretariat",
   "description": "Unified Dual-Pillar Campus Recruitment and Academic Operations Suite",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1C1D21",
-  "theme_color": "#149B85",
+  "theme_color": "#B8892B",
   "orientation": "any",
   "icons": [
     {
-      "src": "/icons/sprite.svg#building",
+      "src": "/assets/brand/logo-emblem-gold.jpg",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/sprite.svg#briefcase",
+      "src": "/assets/brand/logo-emblem-gold.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

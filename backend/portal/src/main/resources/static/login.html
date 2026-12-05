@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
-  <title>Sign In — Placement Assistance Portal</title>
+  <title>Sign In — Placement Secretariat Portal</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
+  <link rel="apple-touch-icon" href="/assets/brand/logo-emblem-gold.jpg">
 
   <!-- Design System CSS -->
   <script>
@@ -19,7 +21,7 @@
   <link rel="stylesheet" href="/css/04-components.css">
   <link rel="stylesheet" href="/css/05-patterns.css">
   <link rel="stylesheet" href="/css/06-motion.css">
-  <link rel="stylesheet" href="/css/07-domains.css">
+  <link rel="stylesheet" href="/css/07-domains.css?v=2">
 
   <style>
     .auth-split-wrapper {
@@ -129,7 +131,7 @@
     <div class="auth-scene">
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <a href="/" class="brand-wordmark" style="color: #FFFFFF;">
-          <span class="brand-dot" style="background-color: var(--brass);"></span>
+          <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;object-fit:cover;border-radius:8px;background:#fff;">
           <span>Placement Secretariat</span>
         </a>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -156,16 +158,23 @@
       </div>
 
       <div style="margin: var(--space-10) 0;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:var(--space-5);">
+          <img src="/assets/brand/logo-stacked-dark.jpg" alt="Placement Secretariat Official Crest" width="76" height="76" style="width:76px;height:76px;max-width:76px;max-height:76px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,43,0.4);box-shadow:0 10px 24px rgba(0,0,0,0.45);flex-shrink:0;">
+          <div>
+            <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--brass);font-weight:700;">Official Portal</div>
+            <div style="font-family:var(--font-display);font-size:1.35rem;color:#FFFFFF;line-height:1.15;">Placement Secretariat</div>
+          </div>
+        </div>
         <div id="scene-notice" class="notice-chit chit-urgent"
           style="max-width: 400px; background: #121C1F; border-color: #24343B; color: #E8EEEC; box-shadow: 0 12px 32px rgba(0,0,0,0.5);">
           <div class="chit-pin"></div>
           <div id="scene-badge"
             style="font-size: 11px; color: var(--brass); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding-top: 4px;">
-            STUDENT CANDIDATE DESK • 2026
+            STUDENT PORTAL
           </div>
           <h3 id="scene-title"
             style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; color: #FFFFFF; margin-bottom: var(--space-2);">
-            Round by round to your offer.
+            Track your drives and applications.
           </h3>
           <p id="scene-desc"
             style="font-size: var(--text-sm); color: #B9C6C9; line-height: 1.5; margin-bottom: var(--space-3);">
@@ -186,9 +195,8 @@
 
       <div
         style="font-size: var(--text-xs); color: #6E7F85; display: flex; justify-content: space-between; align-items: center;">
-        <span>National Institutional Ranking Framework</span>
-        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">SESSION 2026
-          ACTIVE</span>
+        <span>Training &amp; Placement Cell</span>
+        <span class="chip" style="background: rgba(255,255,255,0.08); color: #A0B0B4; font-size: 10px;">PLACEMENT 2026</span>
       </div>
     </div>
 
@@ -336,7 +344,7 @@
     import theme from '/js/core/theme.js';
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;
@@ -373,22 +381,22 @@
         labelEmail.textContent = 'College Email or Roll Number';
         emailInput.placeholder = 'aarav@college.edu';
         hintEmail.textContent = 'Personalized institutional candidate login';
-        sceneBadge.textContent = 'STUDENT CANDIDATE DESK • 2026';
-        sceneTitle.textContent = 'Round by round to your offer.';
-        sceneDesc.textContent = 'Access your personalized hall ticket, eligible enterprise recruitment cycles, CRT attendance, and official offer status.';
+        sceneBadge.textContent = 'STUDENT PORTAL';
+        sceneTitle.textContent = 'Track your drives and applications.';
+        sceneDesc.textContent = 'Access your personalized hall ticket, eligible campus recruitment cycles, CRT attendance, and offer updates.';
         sceneStudentBadge.style.display = 'block';
         if (signupContainer) {
           signupContainer.innerHTML = 'New candidate? <a href="/register.html?role=STUDENT" style="color: var(--accent); font-weight: 600;">Create Candidate Account &rarr;</a>';
         }
       } else if (role === 'DIRECTOR') {
-        authTitle.textContent = 'Secretariat Desk.';
-        authSubtitle.textContent = 'Campus Director and Training & Placement Officer executive workspace with full CRUD controls.';
-        labelEmail.textContent = 'Executive Email Address';
+        authTitle.textContent = 'Staff & TPO Portal.';
+        authSubtitle.textContent = 'Director and Training & Placement Officer sign in for placement administration.';
+        labelEmail.textContent = 'Staff Email Address';
         emailInput.placeholder = 'director@college.edu';
         hintEmail.textContent = 'Institutional administrative credential';
-        sceneBadge.textContent = 'DIRECTORATE & TPO EXECUTIVE OVERSIGHT';
-        sceneTitle.textContent = 'Full System Oversight & Control.';
-        sceneDesc.textContent = 'Manage master drives, candidate pipelines, eligibility criteria, test schedules, classroom sessions, and official appointments.';
+        sceneBadge.textContent = 'ADMINISTRATION';
+        sceneTitle.textContent = 'Drive & Student Administration.';
+        sceneDesc.textContent = 'Manage company drives, student eligibility, test schedules, attendance sessions, and final results.';
         sceneStudentBadge.style.display = 'none';
         if (signupContainer) {
           signupContainer.innerHTML = 'Need an official secretariat ID? <a href="/register.html?role=TPO" style="color: var(--institute); font-weight: 600;">Register TPO / Director ID &rarr;</a>';

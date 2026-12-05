@@ -31,7 +31,7 @@
           <!-- Navigation & Crumb Toolbar -->
           <div class="breadcrumb-bar mb-4">
             <a href="/institute/pages/2-company-drives/drive-list.html" class="nav-crumb">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#arrow-left"></use></svg>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#arrow-left"></use></svg>
               Drives Directory
             </a>
             <span class="crumb-separator">/</span>
@@ -66,9 +66,12 @@
                   <div class="package-block my-1">
                     <span class="package-value" id="drive-package">0 - 0 LPA</span>
                   </div>
-                  <div id="tpo-actions" class="d-flex gap-2 justify-end mt-3 d-none">
-                    <a href="#" id="btn-edit-drive" class="btn btn-outline btn-sm">Edit Specification</a>
-                    <a href="#" id="btn-manage-rounds" class="btn btn-primary btn-sm">Manage Rounds &rarr;</a>
+                  <div class="d-flex gap-2 justify-end mt-3 flex-wrap">
+                    <a href="/placement/pages/1-drives/drive-detail.html" id="btn-apply-placement" class="btn btn-primary btn-sm">Apply via Placement &rarr;</a>
+                    <div id="tpo-actions" class="d-flex gap-2 d-none">
+                      <a href="#" id="btn-edit-drive" class="btn btn-outline btn-sm">Edit Specification</a>
+                      <a href="#" id="btn-manage-rounds" class="btn btn-outline btn-sm">Manage Rounds &rarr;</a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -116,7 +119,7 @@
                   <h2 class="card-title text-lg mb-0">Evaluation Rounds Pipeline</h2>
                   <a href="#" id="link-view-all-rounds" class="btn btn-outline btn-sm">
                     View Rounds Board
-                    <svg class="icon icon-sm"><use href="/icons/sprite.svg#arrow-right"></use></svg>
+                    <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#arrow-right"></use></svg>
                   </a>
                 </div>
                 <div id="rounds-container">
@@ -184,7 +187,8 @@
         loader.innerHTML = ui.renderLoader('Loading drive specifications...');
 
         try {
-          const drive = await api.get(`/api/drives/${driveId}`);
+          const driveRes = await api.get(`/api/drives/${driveId}`);
+          const drive = driveRes?.data || driveRes;
           loader.classList.add('d-none');
           content.classList.remove('d-none');
 
@@ -204,8 +208,10 @@
           badge.innerHTML = `<span class="status-dot"></span> ${drive.status || 'UPCOMING'}`;
 
           const companyLink = document.getElementById('drive-company-link');
-          companyLink.textContent = drive.companyName || 'Enterprise Partner';
-          companyLink.href = `/institute/pages/2-company-drives/company-detail.html?id=${drive.companyId}`;
+          const compName = drive.companyName || drive.company?.name || 'Enterprise Partner';
+          const compId = drive.companyId || drive.company?.id || '';
+          companyLink.textContent = compName;
+          companyLink.href = compId ? `/institute/pages/2-company-drives/company-detail.html?id=${compId}` : '#';
 
           const branchesEl = document.getElementById('req-branches');
           const rawBranches = Array.isArray(drive.eligibleBranches)
@@ -226,13 +232,18 @@
             document.getElementById('btn-manage-rounds').href = `/institute/pages/5-drive-rounds/rounds-board.html?driveId=${drive.id}`;
           }
 
+          document.getElementById('btn-apply-placement').href = `/placement/pages/1-drives/drive-detail.html?id=${drive.id}`;
           document.getElementById('link-view-all-rounds').href = `/institute/pages/5-drive-rounds/rounds-board.html?driveId=${drive.id}`;
 
           // Load rounds pipeline
           loadRounds(drive.id);
 
-          // If student, perform eligibility check
-          checkStudentEligibility(drive);
+          // If student, perform eligibility check (avoid 403 for Staff/Admin/Director)
+          if (auth.getUser()?.role === 'STUDENT') {
+            checkStudentEligibility(drive);
+          } else {
+            document.getElementById('eligibility-assessment-card')?.classList.add('d-none');
+          }
 
         } catch (err) {
           loader.innerHTML = ui.renderError(err.message);
@@ -242,7 +253,8 @@
       async function loadRounds(id) {
         const container = document.getElementById('rounds-container');
         try {
-          const rounds = await api.get(`/api/rounds/drive/${id}`);
+          const roundsRes = await api.get(`/api/rounds/drive/${id}`);
+          const rounds = Array.isArray(roundsRes) ? roundsRes : (Array.isArray(roundsRes?.data) ? roundsRes.data : (roundsRes?.content || []));
           if (!rounds || rounds.length === 0) {
             container.innerHTML = ui.renderEmpty('No rounds scheduled yet', 'The recruitment pipeline rounds will appear here once defined by the placement team.');
             return;
@@ -280,8 +292,9 @@
         const checklist = document.getElementById('assessment-checklist');
 
         try {
-          const student = await api.get('/api/students/me');
-          if (!student) {
+          const studentRes = await api.get('/api/students/me');
+          const student = studentRes?.data || studentRes;
+          if (!student || !student.id) {
             card.classList.add('d-none');
             return;
           }

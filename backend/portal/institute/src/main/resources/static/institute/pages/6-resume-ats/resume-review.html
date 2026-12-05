@@ -30,7 +30,7 @@
         <div class="d-flex align-center justify-between gap-3 mb-4">
           <div class="d-flex align-center gap-2">
             <button type="button" class="btn btn-outline btn-sm" onclick="window.history.back()" style="display: inline-flex; align-items: center; gap: 0.375rem;">
-              <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-left"></use></svg>
+              <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-left"></use></svg>
               <span>Back</span>
             </button>
             <span class="text-xs text-muted">/ Institute / Resume Review Directory</span>
@@ -38,7 +38,7 @@
           <div class="d-flex align-center gap-2">
             <a href="/institute/pages/6-resume-ats/ats-report.html" class="btn btn-outline btn-sm">Sample ATS Dossier</a>
             <a href="/institute/pages/6-resume-ats/resume-upload.html" class="btn btn-primary btn-sm">
-              <svg class="icon icon-xs"><use href="/icons/sprite.svg#plus"></use></svg>
+              <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
               Upload New Resume
             </a>
           </div>
@@ -63,7 +63,7 @@
               <div class="form-col-6">
                 <label for="filter-search" class="form-label">Search Candidate Dossiers</label>
                 <div class="input-icon-wrap">
-                  <svg class="icon input-icon"><use href="/icons/sprite.svg#magnifying-glass"></use></svg>
+                  <svg class="icon input-icon"><use href="/icons/sprite.svg?v=3#magnifying-glass"></use></svg>
                   <input type="text" id="filter-search" class="form-control" placeholder="Search by role, file name, or candidate name...">
                 </div>
               </div>
@@ -244,8 +244,8 @@
                       <div class="text-xs text-muted font-mono">${ui.escapeHtml(item.rollNo || '21CS000')}</div>
                     </td>
                     <td style="padding: 14px 16px;">
-                      <div class="fw-medium text-ink">${ui.escapeHtml(item.targetRole || 'General Profile')}</div>
-                      <div class="text-xs text-muted font-mono">${ui.escapeHtml(item.fileName || 'resume.pdf')}</div>
+                      <div class="fw-medium text-ink">${ui.escapeHtml(item.title || item.targetRole || 'General Profile')}</div>
+                      <div class="text-xs text-muted font-mono">${ui.escapeHtml(item.fileUrl || item.fileName || 'resume.pdf')}</div>
                     </td>
                     <td style="padding: 14px 16px; text-align: center;">
                       ${scoreBadge}
@@ -260,10 +260,17 @@
                       ${ui.escapeHtml(dateStr)}
                     </td>
                     <td style="padding: 14px 16px; text-align: right;">
-                      <a href="/institute/pages/6-resume-ats/ats-report.html?id=${item.id}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 4px;">
-                        <span>Inspect Scorecard</span>
-                        <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-right"></use></svg>
-                      </a>
+                      <div class="d-flex justify-end gap-1 flex-wrap">
+                        <a href="/institute/pages/6-resume-ats/ats-report.html?id=${item.id}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 4px;">
+                          <span>Scorecard</span>
+                        </a>
+                        ${(['ADMIN','TPO','DIRECTOR'].includes(auth.getRole()) && item.status !== 'APPROVED') ? `
+                          <button type="button" class="btn btn-sm btn-outline text-success btn-approve-res" data-id="${item.id}" data-name="${ui.escapeHtml(item.studentName || 'Student')}">Approve</button>
+                        ` : ''}
+                        ${(['ADMIN','TPO','DIRECTOR'].includes(auth.getRole()) && item.status !== 'REJECTED') ? `
+                          <button type="button" class="btn btn-sm btn-outline text-danger btn-reject-res" data-id="${item.id}" data-name="${ui.escapeHtml(item.studentName || 'Student')}">Reject</button>
+                        ` : ''}
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -271,6 +278,26 @@
             </tbody>
           </table>
         `;
+
+        container.querySelectorAll('.btn-approve-res').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const ok = await ui.confirm('Approve Resume', `Are you sure you want to APPROVE ${btn.dataset.name}'s resume for campus drives?`, { confirmText: 'Approve', danger: false });
+            if (!ok) return;
+            await api.put(`/api/resumes/${btn.dataset.id}/review`, { status: 'APPROVED', feedback: 'Approved for campus drives' });
+            ui.toast('Resume approved!', 'success');
+            fetchResumes();
+          });
+        });
+
+        container.querySelectorAll('.btn-reject-res').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const ok = await ui.confirm('Request Revision', `Are you sure you want to mark ${btn.dataset.name}'s resume as REJECTED / Needs Revision?`);
+            if (!ok) return;
+            await api.put(`/api/resumes/${btn.dataset.id}/review`, { status: 'REJECTED', feedback: 'Please improve ATS keywords and formatting' });
+            ui.toast('Resume marked for revision.', 'warning');
+            fetchResumes();
+          });
+        });
       }
 
       document.getElementById('filter-search').addEventListener('input', renderTable);

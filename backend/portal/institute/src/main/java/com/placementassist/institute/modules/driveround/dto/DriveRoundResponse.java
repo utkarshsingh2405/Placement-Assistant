@@ -18,6 +18,8 @@ public class DriveRoundResponse {
     private Long id;
     private Long driveId;
     private String driveTitle;
+    private String companyName;
+    private String driveStatus;
     private RoundType roundType;
     private Integer orderNo;
     private LocalDate roundDate;
@@ -26,6 +28,11 @@ public class DriveRoundResponse {
     private Double cutoff;
     private String instructions;
     private LocalDateTime createdAt;
+    private long totalEvaluated;
+    private long passedCount;
+    private long failedCount;
+    private long pendingCount;
+    private String status;
 
     public Integer getSequence() {
         return orderNo;

@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
   <title>Choose Domain — Placement Assistance Gateway</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
+  <link rel="apple-touch-icon" href="/assets/brand/logo-emblem-gold.jpg">
   
   <!-- Design System CSS -->
     <script>
@@ -18,7 +20,11 @@
   <link rel="stylesheet" href="/css/04-components.css">
   <link rel="stylesheet" href="/css/05-patterns.css">
   <link rel="stylesheet" href="/css/06-motion.css">
-  <link rel="stylesheet" href="/css/07-domains.css">
+  <link rel="stylesheet" href="/css/07-domains.css?v=2">
+  <style>
+    html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+    html[data-theme="dark"] .brand-img-light { display: none !important; }
+  </style>
 
   <style>
     .doors-wrapper {
@@ -143,10 +149,10 @@
       </a>
 
       <a href="/" class="brand-wordmark">
-        <span class="brand-dot" style="background-color: var(--brass);"></span>
+        <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;border:1px solid rgba(184,137,43,0.4);">
         <span>Placement Secretariat</span>
       </a>
-      <span class="chip chip-neutral hide-on-mobile" style="font-size: 11px;">SINGLE SIGN-ON GATEWAY</span>
+      <span class="chip chip-neutral hide-on-mobile" style="font-size: 11px;">WORKSPACE GATEWAY</span>
     </div>
 
     <div style="display: flex; align-items: center; gap: var(--space-3);">
@@ -207,23 +213,23 @@
               <line x1="96" y1="40" x2="96" y2="216"/>
               <line x1="160" y1="40" x2="160" y2="216"/>
             </svg>
-            <span>PILLAR 1 • ACADEMIC REGISTRY</span>
+            <span>INSTITUTE PORTAL</span>
           </span>
           <span class="chip" id="inst-pill-status" style="background: rgba(0,0,0,0.3); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px;">
-            ONLINE • /institute
+            ONLINE
           </span>
         </div>
 
         <h2 class="font-display" style="font-size: var(--text-display-lg); color: #FFFFFF; margin-bottom: var(--space-3); line-height: 0.95;">
-          Academic Ledger.
+          Academic &amp; Prep
         </h2>
         <p style="color: rgba(255,255,255,0.9); font-size: var(--text-body); max-width: 44ch; line-height: 1.5; margin-bottom: var(--space-6);">
-          Master student profiles, verified academic CGPA, CRT & class attendance registers, question bank practice mode, and ATS diagnostics.
+          Student profiles, verified CGPAs, CRT and class attendance, company question bank, and resume ATS review.
         </p>
 
         <!-- Live Facts for this user -->
         <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-card); padding: var(--space-4); max-width: 420px; margin-bottom: var(--space-6);">
-          <div style="font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: var(--space-2); font-weight: 600;">Current Ledger Status</div>
+          <div style="font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: var(--space-2); font-weight: 600;">Eligibility Overview</div>
           <div style="display: flex; justify-content: space-between; font-size: var(--text-sm); margin-bottom: 6px;">
             <span>Class Attendance Rate:</span>
             <span style="font-weight: 600; font-variant-numeric: tabular-nums;">86.4% Verified</span>
@@ -261,15 +267,15 @@
               <path d="M168 72V56a24 24 0 0 0-24-24h-32a24 24 0 0 0-24 24v16"/>
               <line x1="32" y1="128" x2="224" y2="128"/>
             </svg>
-            <span>PILLAR 2 • RECRUITMENT SEASON</span>
+            <span>PLACEMENT PORTAL</span>
           </span>
           <span class="chip" id="plc-pill-status" style="background: rgba(0,0,0,0.3); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px;">
-            ONLINE • /placement
+            ONLINE
           </span>
         </div>
 
         <h2 class="font-display" style="font-size: var(--text-display-lg); color: #FFFFFF; margin-bottom: var(--space-3); line-height: 0.95;">
-          The Season Board.
+          Campus Drives
         </h2>
         <p style="color: rgba(255,255,255,0.9); font-size: var(--text-body); max-width: 44ch; line-height: 1.5; margin-bottom: var(--space-6);">
           Campus recruitment hiring cycles, pre-placement talks, live notice chits, rotating QR hall tickets, and the placed wall.
@@ -392,9 +398,9 @@
 
   <footer class="text-center py-4 text-xs text-muted">
     <div class="container d-flex justify-center align-center gap-3 flex-wrap">
-      <span>Placement Assistant Enterprise &bull; Graduating Cohort 2026</span>
+      <span>Placement Secretariat &bull; Class of 2026</span>
       <span>&bull;</span>
-      <a href="/sitemap.html" class="text-muted text-decoration-none" style="text-decoration: underline;">System Sitemap</a>
+      <a href="/sitemap.html" class="text-muted text-decoration-none" style="text-decoration: underline;">Portal Directory</a>
       <span>&bull;</span>
       <a href="/sitemap.xml" class="text-muted text-decoration-none" target="_blank">XML Feed</a>
       <span>&bull;</span>
@@ -418,9 +424,11 @@
     import auth from '/js/auth.js';
     import api from '/js/api.js';
     import theme from '/js/core/theme.js';
+    import aiAssistant from '/js/components/ai-assistant.js?v=3';
+    aiAssistant.init();
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;

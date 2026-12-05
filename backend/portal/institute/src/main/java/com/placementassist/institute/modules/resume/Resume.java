@@ -30,6 +30,22 @@ public class Resume extends BaseEntity {
     @Column(name = "file_url", nullable = false)
     private String fileUrl;
 
+    @Column(name = "title")
+    private String title;
+
+    @Column(name = "target_role")
+    private String targetRole;
+
+    @Column(name = "skills_text", columnDefinition = "TEXT")
+    private String skillsText;
+
+    @Column(name = "extracted_text", columnDefinition = "TEXT")
+    private String extractedText;
+
+    @Column(name = "is_primary")
+    @Builder.Default
+    private Boolean isPrimary = false;
+
     @Column(name = "version", nullable = false)
     private Integer version;
 

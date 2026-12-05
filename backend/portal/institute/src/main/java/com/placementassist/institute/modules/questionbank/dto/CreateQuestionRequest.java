@@ -17,6 +17,8 @@ import java.util.List;
 public class CreateQuestionRequest {
 
     private Long driveId;
+    private String companyName;
+    private String title;
     private String role;
     private String roundType;
 

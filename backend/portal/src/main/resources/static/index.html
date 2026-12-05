@@ -6,6 +6,9 @@
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
   <title>Placement Secretariat — Institutional Campus Placement Portal</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
+  <link rel="apple-touch-icon" href="/assets/brand/logo-emblem-gold.jpg">
+  <link rel="manifest" href="/manifest.json">
   
   <!-- Preload Display Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +30,12 @@
   <link rel="stylesheet" href="/css/04-components.css">
   <link rel="stylesheet" href="/css/05-patterns.css">
   <link rel="stylesheet" href="/css/06-motion.css">
-  <link rel="stylesheet" href="/css/07-domains.css">
+  <link rel="stylesheet" href="/css/07-domains.css?v=2">
   <link rel="stylesheet" href="/css/landing.css">
+  <style>
+    html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+    html[data-theme="dark"] .brand-img-light { display: none !important; }
+  </style>
 </head>
 <body>
   <!-- Skip Link -->
@@ -41,18 +48,18 @@
   <header class="app-topbar portal-topbar" id="main-header">
     <div style="display: flex; align-items: center; gap: var(--space-4);">
       <a href="/" class="brand-wordmark portal-topbar-link">
-        <span class="brand-dot" style="background-color: var(--brass);"></span>
+        <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;border:1px solid rgba(184,137,43,0.4);">
         <span>Placement Secretariat</span>
       </a>
-      <span class="chip" style="background: rgba(255,255,255,0.1); color: #E8EEEC; font-size: 11px;">ACADEMIC & RECRUITMENT</span>
+      <span class="chip portal-topbar-chip" style="font-size: 11px;">TRAINING &amp; PLACEMENT</span>
     </div>
 
     <!-- Center Nav Links -->
     <nav class="hide-on-mobile" style="display: flex; align-items: center; gap: var(--space-6); font-size: var(--text-sm); font-weight: 500;">
-      <a href="#journey" class="portal-topbar-link">Journey</a>
-      <a href="#doors" class="portal-topbar-link">Two Desks</a>
+      <a href="#journey" class="portal-topbar-link">Process</a>
+      <a href="#doors" class="portal-topbar-link">Portals</a>
       <a href="#checker" class="portal-topbar-link">Eligibility</a>
-      <a href="#notices" class="portal-topbar-link">Notice Board</a>
+      <a href="#notices" class="portal-topbar-link">Notices</a>
       <a href="#operations" class="portal-topbar-link">Operations</a>
     </nav>
 
@@ -78,20 +85,23 @@
         <div class="split-hero">
           <!-- Left: Editorial Typography & Primary CTA -->
           <div class="hero-content">
-            <div class="hero-tag-pill">
-              <span class="status-dot status-live-pulse" style="background: var(--brass);"></span>
-              <span class="hero-tag-text">Placement Secretariat • Season 2026</span>
+            <div style="display: inline-flex; align-items: center; gap: 14px; margin-bottom: var(--space-4);">
+              <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat Gate Emblem" width="64" height="64" style="width:64px;height:64px;max-width:64px;max-height:64px;object-fit:cover;border-radius:14px;background:#fff;border:1.5px solid rgba(184,137,43,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.16);flex-shrink:0;">
+              <div class="hero-tag-pill" style="margin-bottom: 0;">
+                <span class="status-dot status-live-pulse" style="background: var(--brass);"></span>
+                <span class="hero-tag-text">Campus Recruitment 2026</span>
+              </div>
             </div>
 
             <h1 class="display-xl hero-title">
               Placement <span class="hero-title-italic">Secretariat</span>
               <span class="hero-title-sub">
-                Round by round, to your dream offer.
+                Official Campus Placement Portal
               </span>
             </h1>
 
             <p class="hero-subtitle">
-              One unified portal for the Academic Institute and Live Recruitment Season. Eligibility audits, real-time stage progression, QR admit passes, and instant offer confirmations.
+              Manage student academic records, eligibility verification, recruitment drives, attendance, and placement offers in one place.
             </p>
 
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8);">
@@ -229,8 +239,8 @@
     <section class="doors-section" id="doors">
       <div class="container">
         <div style="margin-bottom: var(--space-8);">
-          <h2 class="display-lg" style="margin-bottom: var(--space-2);">Two desks, one login.</h2>
-          <p class="lead">Two specialized workspaces connected by a single identity. Move between rooms with one keystroke.</p>
+          <h2 class="display-lg" style="margin-bottom: var(--space-2);">Academic &amp; Recruitment Workspaces</h2>
+          <p class="lead">Switch seamlessly between student academic readiness and active campus recruitment.</p>
         </div>
 
         <div class="doors-grid">
@@ -238,17 +248,17 @@
           <div class="door-panel door-institute" id="door-institute-card" onclick="window.location.href='/login.html?next=/institute/dashboard.html'">
             <div>
               <div class="chip" style="background: rgba(255,255,255,0.2); color: #FFF; margin-bottom: var(--space-4);">
-                DESK 1 • ACADEMIC REGISTRY
+                INSTITUTE PORTAL
               </div>
               <h3 class="font-display" style="font-size: 2.5rem; color: #FFF; margin-bottom: var(--space-3);">Academic Institute</h3>
               <p style="color: rgba(255,255,255,0.85); font-size: var(--text-body); line-height: 1.5; margin-bottom: var(--space-6);">
-                The registrar's domain. Master student roster, verified CGPAs, CRT & class attendance registers, question bank practice mode, and ATS score analytics.
+                Student directory, verified CGPAs, CRT and class attendance, question bank practice, and ATS resume review.
               </p>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: var(--space-4);">
-              <span style="font-size: var(--text-xs); color: rgba(255,255,255,0.7);">Port 8081 • Context /institute</span>
+              <span style="font-size: var(--text-xs); color: rgba(255,255,255,0.7);">/institute/dashboard.html</span>
               <div class="btn-nested-cta" style="background: #FFFFFF; color: var(--institute); padding: 6px 8px 6px 18px; font-size: var(--text-sm);">
-                <span>Enter Desk</span>
+                <span>Open Institute</span>
                 <span class="btn-nested-circle" style="width: 30px; height: 30px; background: var(--institute); color: #FFFFFF;">
                   <svg width="14" height="14"><use href="#ph-arrow-right"/></svg>
                 </span>
@@ -260,17 +270,17 @@
           <div class="door-panel door-placement" id="door-placement-card" onclick="window.location.href='/login.html?next=/placement/dashboard.html'">
             <div>
               <div class="chip" style="background: rgba(255,255,255,0.2); color: #FFF; margin-bottom: var(--space-4);">
-                DESK 2 • RECRUITMENT SEASON
+                PLACEMENT PORTAL
               </div>
-              <h3 class="font-display" style="font-size: 2.5rem; color: #FFF; margin-bottom: var(--space-3);">Recruitment Season</h3>
+              <h3 class="font-display" style="font-size: 2.5rem; color: #FFF; margin-bottom: var(--space-3);">Recruitment Drives</h3>
               <p style="color: rgba(255,255,255,0.85); font-size: var(--text-body); line-height: 1.5; margin-bottom: var(--space-6);">
-                The active hiring board. Campus recruitment drives, pre-placement presentations, live notice chits, QR check-ins, and verified offer letters.
+                Active company drives, pre-placement talks, official notices, QR attendance check-in, and final selection results.
               </p>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: var(--space-4);">
-              <span style="font-size: var(--text-xs); color: rgba(255,255,255,0.7);">Port 8082 • Context /placement</span>
+              <span style="font-size: var(--text-xs); color: rgba(255,255,255,0.7);">/placement/dashboard.html</span>
               <div class="btn-nested-cta" style="background: #FFFFFF; color: var(--placement); padding: 6px 8px 6px 18px; font-size: var(--text-sm);">
-                <span>Enter Desk</span>
+                <span>Open Placement</span>
                 <span class="btn-nested-circle" style="width: 30px; height: 30px; background: var(--placement); color: #FFFFFF;">
                   <svg width="14" height="14"><use href="#ph-arrow-right"/></svg>
                 </span>
@@ -526,9 +536,13 @@
     <div class="container">
       <div style="display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-12);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4);">
-          <div class="brand-wordmark" style="font-size: 1.4rem;">
-            <span class="brand-dot" style="background-color: var(--brass);"></span>
-            <span>Placement Secretariat</span>
+          <div class="brand-wordmark" style="font-size: 1.4rem; gap: 14px;">
+            <img src="/assets/brand/logo-stacked-light.jpg" alt="Placement Secretariat Official Crest" width="72" height="72" class="brand-img-light" style="width: 72px; height: 72px; max-width: 72px; max-height: 72px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(184, 137, 43, 0.35);">
+            <img src="/assets/brand/logo-stacked-dark.jpg" alt="Placement Secretariat Official Crest" width="72" height="72" class="brand-img-dark" style="width: 72px; height: 72px; max-width: 72px; max-height: 72px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(184, 137, 43, 0.35);">
+            <div>
+              <div>Placement Secretariat</div>
+              <div style="font-size: 11px; font-weight: 500; opacity: 0.72; letter-spacing: 0.04em;">UNIVERSITY TRAINING &amp; PLACEMENT CELL</div>
+            </div>
           </div>
 
           <!-- Pillar Service Status Indicators -->
@@ -552,7 +566,7 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-xs); color: #6E7F85;">
           <span>&copy; 2026 Directorate of Training and Placement. All rights reserved.</span>
-          <span>Crafted in accordance with Google Stitch Design Standard.</span>
+          <span>Official Campus Placement Management System</span>
         </div>
       </div>
     </div>
@@ -566,9 +580,10 @@
     import auth from '/js/core/auth.js';
     import theme from '/js/core/theme.js';
     import FlapBoard from '/js/motion/flap-board.js';
+    import aiAssistant from '/js/components/ai-assistant.js?v=3';
 
     // Inject SVG Sprite
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;
@@ -581,6 +596,7 @@
 
     // Update CTA for authenticated users
     if (auth.isAuthenticated()) {
+      aiAssistant.init();
       const user = auth.getUser();
       document.getElementById('auth-cta-btn').innerHTML = `
         <span>Workspace</span>

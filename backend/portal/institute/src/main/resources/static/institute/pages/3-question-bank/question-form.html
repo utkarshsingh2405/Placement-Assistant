@@ -52,21 +52,51 @@
                 <!-- Title -->
                 <div class="form-col-12">
                   <label class="form-label fw-semibold" for="title">Question Title / Topic <span class="text-danger">*</span></label>
-                  <input type="text" id="title" class="form-control" required placeholder="e.g. Reverse Linked List in O(n) space and time">
+                  <input type="text" id="title" class="form-control" required placeholder="e.g. Reverse Linked List / Design Rate Limiter">
                 </div>
 
-                <!-- Category & Difficulty -->
-                <div class="form-col-6">
-                  <label class="form-label fw-semibold" for="category">Category <span class="text-danger">*</span></label>
-                  <select id="category" class="form-select" required>
-                    <option value="APTITUDE">Aptitude & Quantitative</option>
-                    <option value="CODING" selected>Data Structures & Algorithms</option>
-                    <option value="TECHNICAL">Core Technical (OS, DBMS, Networks)</option>
-                    <option value="HR">HR & Behavioral Interview</option>
+                <!-- Company & Year -->
+                <div class="form-col-4">
+                  <label class="form-label fw-semibold" for="companyName">Company / Recruiter <span class="text-danger">*</span></label>
+                  <input type="text" id="companyName" class="form-control" required placeholder="e.g. Google India, Amazon AWS, TCS Digital">
+                </div>
+
+                <div class="form-col-4">
+                  <label class="form-label fw-semibold" for="askedYear">Asked Year / Season <span class="text-danger">*</span></label>
+                  <select id="askedYear" class="form-select" required>
+                    <option value="2026" selected>2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
                   </select>
                 </div>
 
-                <div class="form-col-6">
+                <div class="form-col-4">
+                  <label class="form-label fw-semibold" for="driveId">Link to Campus Drive (Optional)</label>
+                  <select id="driveId" class="form-select">
+                    <option value="">-- Standalone / Historical Company --</option>
+                  </select>
+                </div>
+
+                <!-- Role, Round Type, Difficulty -->
+                <div class="form-col-4">
+                  <label class="form-label fw-semibold" for="role">Target Job Role <span class="text-danger">*</span></label>
+                  <input type="text" id="role" class="form-control" required value="SDE" placeholder="e.g. Software Engineer, Cloud Associate">
+                </div>
+
+                <div class="form-col-4">
+                  <label class="form-label fw-semibold" for="roundType">Interview Round Type <span class="text-danger">*</span></label>
+                  <select id="roundType" class="form-select" required>
+                    <option value="ONLINE_TEST">Online Assessment / OA</option>
+                    <option value="CODING" selected>Coding &amp; DSA Round</option>
+                    <option value="TECHNICAL_INTERVIEW_1">Technical Interview 1</option>
+                    <option value="TECHNICAL_INTERVIEW_2">Technical Interview 2 / System Design</option>
+                    <option value="HR">HR &amp; Managerial</option>
+                  </select>
+                </div>
+
+                <div class="form-col-4">
                   <label class="form-label fw-semibold" for="difficulty">Difficulty Band <span class="text-danger">*</span></label>
                   <select id="difficulty" class="form-select" required>
                     <option value="EASY">Easy</option>
@@ -75,58 +105,22 @@
                   </select>
                 </div>
 
-                <!-- Company & Tags -->
-                <div class="form-col-6">
-                  <label class="form-label fw-semibold" for="company">Target Enterprise / Recruiter (Optional)</label>
-                  <input type="text" id="company" class="form-control" placeholder="e.g. Amazon, TCS, Microsoft">
-                </div>
-
-                <div class="form-col-6">
+                <!-- Tags -->
+                <div class="form-col-12">
                   <label class="form-label fw-semibold" for="tags">Topic Tags (Comma-separated)</label>
-                  <input type="text" id="tags" class="form-control" placeholder="e.g. Arrays, Two Pointers, Dynamic Programming">
+                  <input type="text" id="tags" class="form-control" placeholder="e.g. Graphs, Dynamic Programming, DBMS, System Design">
                 </div>
 
                 <!-- Question Text -->
                 <div class="form-col-12">
-                  <label class="form-label fw-semibold" for="questionText">Full Problem Statement & Specifications <span class="text-danger">*</span></label>
-                  <textarea id="questionText" class="form-control" rows="6" required placeholder="State problem statement, input formats, constraints, sample cases, and expected time complexities..."></textarea>
+                  <label class="form-label fw-semibold" for="question">Full Problem Statement &amp; Specifications <span class="text-danger">*</span></label>
+                  <textarea id="question" class="form-control" rows="5" required placeholder="State exact problem statement, constraints, sample inputs, or follow-up questions..."></textarea>
                 </div>
 
-                <!-- MCQ Options (Optional) -->
-                <div class="form-col-12 pt-3 border-top">
-                  <h3 class="text-base fw-bold mb-1 text-ink">Objective MCQ Options (Optional)</h3>
-                  <p class="text-xs text-muted mb-3">Leave blank if this is an open-ended coding challenge or descriptive question.</p>
-                  
-                  <div class="form-grid g-3">
-                    <div class="form-col-6">
-                      <label class="form-label text-xs fw-semibold">Option A</label>
-                      <input type="text" id="optionA" class="form-control" placeholder="Option A text">
-                    </div>
-                    <div class="form-col-6">
-                      <label class="form-label text-xs fw-semibold">Option B</label>
-                      <input type="text" id="optionB" class="form-control" placeholder="Option B text">
-                    </div>
-                    <div class="form-col-6">
-                      <label class="form-label text-xs fw-semibold">Option C</label>
-                      <input type="text" id="optionC" class="form-control" placeholder="Option C text">
-                    </div>
-                    <div class="form-col-6">
-                      <label class="form-label text-xs fw-semibold">Option D</label>
-                      <input type="text" id="optionD" class="form-control" placeholder="Option D text">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Correct Answer -->
+                <!-- Explanation / Answer -->
                 <div class="form-col-12">
-                  <label class="form-label fw-semibold" for="correctAnswer">Official Answer / Key</label>
-                  <input type="text" id="correctAnswer" class="form-control" placeholder="e.g. Option B, or expected optimal output">
-                </div>
-
-                <!-- Explanation -->
-                <div class="form-col-12">
-                  <label class="form-label fw-semibold" for="explanation">Comprehensive Solution & Code Walkthrough</label>
-                  <textarea id="explanation" class="form-control" rows="5" placeholder="Step-by-step logic, Python/Java reference solution, algorithmic analysis, edge case considerations..."></textarea>
+                  <label class="form-label fw-semibold" for="answer">Official Solution &amp; Explanation <span class="text-danger">*</span></label>
+                  <textarea id="answer" class="form-control" rows="5" required placeholder="Optimal approach, time/space complexity, SQL/code explanation, and edge cases..."></textarea>
                 </div>
 
                 <!-- Submit Bar -->
@@ -143,11 +137,11 @@
   </div>
 
   <script type="module">
-    import auth from '/js/auth.js';
-    import api from '/js/api.js';
-    import ui from '/js/ui.js';
+    import auth from '/js/core/auth.js';
+    import api from '/js/core/api.js';
+    import ui from '/js/core/ui.js?v=3';
 
-    if (!auth.requireAuth(['ADMIN', 'TPO'])) {
+    if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR'])) {
       // restricted
     } else {
       ui.initLayout('questions');
@@ -155,31 +149,55 @@
       const urlParams = new URLSearchParams(window.location.search);
       const questionId = urlParams.get('id');
 
+      async function loadDrivesDropdown() {
+        try {
+          const res = await api.get('/api/drives?size=50');
+          const list = res?.content || res?.data?.content || (Array.isArray(res) ? res : []);
+          const sel = document.getElementById('driveId');
+          list.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            const cName = d.companyName || d.company?.name || '';
+            opt.textContent = `${cName ? cName + ' — ' : ''}${d.title}`;
+            opt.dataset.company = cName;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', () => {
+            const chosen = sel.selectedOptions[0];
+            if (chosen?.dataset?.company && !document.getElementById('companyName').value.trim()) {
+              document.getElementById('companyName').value = chosen.dataset.company;
+            }
+          });
+        } catch {}
+      }
+
       if (questionId) {
         document.getElementById('form-title').textContent = 'Edit Question';
         document.getElementById('btn-save').textContent = 'Update Question';
-        loadQuestion(questionId);
       }
 
       async function loadQuestion(id) {
         try {
-          const q = await api.get(`/api/questions/${id}`);
+          const res = await api.get(`/api/questions/${id}`);
+          const q = res?.data || res;
           document.getElementById('title').value = q.title || '';
-          document.getElementById('category').value = q.category || 'APTITUDE';
+          document.getElementById('companyName').value = q.companyName || '';
+          document.getElementById('askedYear').value = String(q.askedYear || 2025);
+          if (q.driveId) document.getElementById('driveId').value = String(q.driveId);
+          document.getElementById('role').value = q.role || 'SDE';
+          document.getElementById('roundType').value = q.roundType || 'CODING';
           document.getElementById('difficulty').value = q.difficulty || 'MEDIUM';
-          document.getElementById('company').value = q.company || '';
-          document.getElementById('tags').value = q.tags || '';
-          document.getElementById('questionText').value = q.questionText || '';
-          document.getElementById('optionA').value = q.optionA || '';
-          document.getElementById('optionB').value = q.optionB || '';
-          document.getElementById('optionC').value = q.optionC || '';
-          document.getElementById('optionD').value = q.optionD || '';
-          document.getElementById('correctAnswer').value = q.correctAnswer || '';
-          document.getElementById('explanation').value = q.explanation || '';
+          document.getElementById('tags').value = Array.isArray(q.tags) ? q.tags.join(', ') : (q.tags || '');
+          document.getElementById('question').value = q.question || '';
+          document.getElementById('answer').value = q.answer || '';
         } catch (err) {
           ui.showToast('Could not load question: ' + err.message, 'danger');
         }
       }
+
+      loadDrivesDropdown().then(() => {
+        if (questionId) loadQuestion(questionId);
+      });
 
       document.getElementById('question-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -189,20 +207,25 @@
           return;
         }
 
+        const tagsRaw = document.getElementById('tags').value.trim();
+        const driveVal = document.getElementById('driveId').value;
         const payload = {
           title: document.getElementById('title').value.trim(),
-          category: document.getElementById('category').value,
+          companyName: document.getElementById('companyName').value.trim() || null,
+          askedYear: parseInt(document.getElementById('askedYear').value, 10) || 2026,
+          driveId: driveVal ? parseInt(driveVal, 10) : null,
+          role: document.getElementById('role').value.trim() || 'SDE',
+          roundType: document.getElementById('roundType').value,
           difficulty: document.getElementById('difficulty').value,
-          company: document.getElementById('company').value.trim() || null,
-          tags: document.getElementById('tags').value.trim() || null,
-          questionText: document.getElementById('questionText').value.trim(),
-          optionA: document.getElementById('optionA').value.trim() || null,
-          optionB: document.getElementById('optionB').value.trim() || null,
-          optionC: document.getElementById('optionC').value.trim() || null,
-          optionD: document.getElementById('optionD').value.trim() || null,
-          correctAnswer: document.getElementById('correctAnswer').value.trim() || null,
-          explanation: document.getElementById('explanation').value.trim() || null
+          tags: tagsRaw ? tagsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
+          question: document.getElementById('question').value.trim(),
+          answer: document.getElementById('answer').value.trim()
         };
+
+        if (questionId) {
+          const ok = await ui.confirm('Update Question', 'Are you sure you want to save changes to this question?', { confirmText: 'Update Question', danger: false });
+          if (!ok) return;
+        }
 
         const saveBtn = document.getElementById('btn-save');
         saveBtn.disabled = true;
@@ -211,10 +234,10 @@
         try {
           if (questionId) {
             await api.put(`/api/questions/${questionId}`, payload);
-            ui.showToast('Question updated successfully!');
+            ui.showToast('Question updated successfully!', 'success');
           } else {
             await api.post('/api/questions', payload);
-            ui.showToast('Question added to bank successfully!');
+            ui.showToast('Question added to bank successfully!', 'success');
           }
           setTimeout(() => {
             window.location.href = '/institute/pages/3-question-bank/question-list.html';

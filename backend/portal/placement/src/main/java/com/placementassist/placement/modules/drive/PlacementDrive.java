@@ -48,6 +48,12 @@ public class PlacementDrive {
     @Column(name = "drive_date")
     private LocalDate driveDate;
 
+    @Transient
+    private String companyName;
+
+    @Transient
+    private Double packageLpa;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

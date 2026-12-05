@@ -1,4 +1,4 @@
-const CACHE_NAME = 'placement-assist-portal-v1';
+const CACHE_NAME = 'placement-assist-portal-v5';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',

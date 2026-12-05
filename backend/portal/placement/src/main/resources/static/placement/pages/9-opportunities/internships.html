@@ -75,14 +75,14 @@
         <div class="d-flex align-center justify-between gap-3 mb-4">
           <div class="d-flex align-center gap-2">
             <button type="button" class="btn btn-outline btn-sm" onclick="window.history.back()" style="display: inline-flex; align-items: center; gap: 0.375rem;">
-              <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-left"></use></svg>
+              <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-left"></use></svg>
               <span>Back</span>
             </button>
             <span class="text-xs text-muted">/ Placement Hub / Career Opportunities</span>
           </div>
           <a href="/institute/pages/8-internships/internship-list.html" class="btn btn-outline btn-sm">
             <span>Institute Academic Master</span>
-            <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-right"></use></svg>
+            <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-right"></use></svg>
           </a>
         </div>
 
@@ -130,10 +130,10 @@
 
   <script type="module">
     import auth from '/js/core/auth.js';
-    import ui from '/js/core/ui.js';
+    import ui from '/js/core/ui.js?v=3';
     import api from '/js/core/api.js';
 
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=3')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;

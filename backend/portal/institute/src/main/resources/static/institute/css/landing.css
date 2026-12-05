@@ -410,14 +410,17 @@ html[data-theme="light"] .stat-label {
 /* ==========================================================================
    MARQUEE LOGO TICKER
    ========================================================================== */
-.marquee-container {
+.marquee-container,
+.marquee-wrapper {
   overflow: hidden;
   position: relative;
   width: 100%;
 }
 
 .marquee-container::before,
-.marquee-container::after {
+.marquee-container::after,
+.marquee-wrapper::before,
+.marquee-wrapper::after {
   content: '';
   position: absolute;
   top: 0;
@@ -427,12 +430,14 @@ html[data-theme="light"] .stat-label {
   pointer-events: none;
 }
 
-.marquee-container::before {
+.marquee-container::before,
+.marquee-wrapper::before {
   left: 0;
   background: linear-gradient(90deg, var(--ground), transparent);
 }
 
-.marquee-container::after {
+.marquee-container::after,
+.marquee-wrapper::after {
   right: 0;
   background: linear-gradient(-90deg, var(--ground), transparent);
 }
@@ -570,4 +575,58 @@ html[data-theme="light"] .footer-bottom {
 
 html[data-theme="light"] .public-footer .brand-wordmark {
   color: #0F172A !important;
+}
+
+@media (max-width: 640px) {
+  .split-hero > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hero-section, .journey-section, .doors-section, .stats-band, .public-footer, main {
+    overflow-x: clip;
+  }
+  .portal-topbar .container {
+    gap: 8px;
+  }
+  .portal-topbar .brand-wordmark span:not(.brand-dot) {
+    font-size: 0.95rem;
+  }
+  .portal-topbar > div:first-child .chip,
+  .portal-topbar-chip {
+    display: none;
+  }
+  .flap-board {
+    padding: 10px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .flap-row {
+    gap: 2px;
+  }
+  .flap-cell {
+    width: 12px;
+    height: 22px;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  .hero-section {
+    min-height: auto;
+    padding: var(--space-8) 0;
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+  .hero-proof-strip {
+    gap: var(--space-4);
+  }
+  .hero-proof-divider {
+    display: none;
+  }
+  .journey-section,
+  .doors-section {
+    padding: var(--space-10) 0;
+  }
+  .door-panel {
+    padding: var(--space-5);
+  }
 }

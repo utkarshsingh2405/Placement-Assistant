@@ -63,6 +63,40 @@
       background: rgba(15, 118, 110, 0.08);
       border-color: var(--institute);
     }
+    .ats-studio-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    @media (max-width: 960px) {
+      .ats-studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rewrite-card {
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .rewrite-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media print {
+      #sidebar-container, #topbar-container, .grain-overlay, #dropzone, #upload-meta-bar,
+      #pa-ai-fab, #pa-ai-drawer, #btn-download-resume-pdf, #btn-download-scorecard,
+      #btn-save-analyze-text, #btn-run-rescore, #btn-run-gemini, #btn-toggle-gemini-key,
+      #gemini-key-bar { display: none !important; }
+      body, .app-shell, .app-main, .app-body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+      .ats-studio-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+      .double-bezel, .resume-paper { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
   </style>
 </head>
 <body class="theme-ground">
@@ -100,125 +134,91 @@
           <div>
             <div class="d-flex align-center gap-2 mb-2">
               <span class="chip" style="background: var(--institute-tint); color: var(--institute); font-weight: 700;">
-                ATS DIAGNOSTIC &amp; KEYWORD ALIGNMENT
+                REAL ATS DIAGNOSTIC &amp; KEYWORD ALIGNMENT
               </span>
-              <span class="chip chip-success" id="active-candidate-tag">Aarav Sharma (21CS001)</span>
-              <span class="text-xs text-muted">All Academic Years &bull; Instant 100-Point Audit</span>
+              <span class="chip chip-success" id="active-candidate-tag">Loading Candidate...</span>
+              <span class="text-xs text-muted" id="active-wordcount-tag">PDFBox &amp; DOCX Parser</span>
             </div>
             <h1 class="page-title">Resume &amp; ATS Compliance Studio</h1>
-            <p class="page-subtitle">Test and optimize candidate resumes against custom job descriptions and industry role competencies.</p>
+            <p class="page-subtitle">Upload PDF, DOCX, or TXT resumes, switch between saved profile versions, and run live 100-point ATS scoring against any Job Description.</p>
+          </div>
+          <div style="min-width: 240px;">
+            <label class="form-label text-xs fw-bold" for="resume-version-select">Active Saved Resume</label>
+            <select id="resume-version-select" class="select-field">
+              <option value="">Loading profile resumes...</option>
+            </select>
           </div>
         </header>
 
         <!-- Main Workspace Grid: Left Resume Preview / Upload & Right ATS Diagnostics -->
-        <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-6); margin-bottom: var(--space-8);">
+        <div class="ats-studio-grid">
           
           <!-- LEFT COLUMN: Structured Resume Preview & Device Upload Dropzone -->
           <div>
-            <!-- Device File Upload Dropzone -->
-            <div class="dropzone-box" id="dropzone">
-              <input type="file" id="device-file-input" accept=".pdf,.docx,.txt" style="display: none;">
-              <div style="display: flex; align-items: center; justify-content: center; gap: var(--space-3);">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--institute-tint); color: var(--institute); display: flex; align-items: center; justify-content: center;">
-                  <svg width="18" height="18"><use href="#ph-upload-simple"/></svg>
-                </div>
-                <div style="text-align: left;">
-                  <div style="font-size: 13px; font-weight: 700; color: var(--ink);">Drag &amp; drop new resume or click to browse from device</div>
-                  <div style="font-size: 11px; color: var(--muted);">Accepts local PDF or DOCX files from your computer (Instant ATS Audit)</div>
-                </div>
+            <!-- Upload Target Controls (Optional Label + Student Picker for Staff) -->
+            <div class="d-flex flex-wrap gap-3 mb-3 align-end" id="upload-meta-bar">
+              <div id="upload-student-wrap" style="flex: 1 1 220px; display: none;">
+                <label class="form-label text-xs" for="upload-student-select">Attach Upload to Student (Staff)</label>
+                <select id="upload-student-select" class="select-field">
+                  <option value="">Diagnostic Only (Analyze Without Saving)</option>
+                </select>
               </div>
-              <div id="upload-status-msg" style="margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--institute); display: none;"></div>
+              <div style="flex: 1 1 180px;">
+                <label class="form-label text-xs" for="upload-title-input">Upload Version Label (Optional)</label>
+                <input id="upload-title-input" type="text" class="input-field" placeholder="e.g. SDE Backend v2">
+              </div>
             </div>
 
-            <!-- Structured Paper Resume Preview -->
+            <!-- Device File Upload Dropzone -->
+            <div class="dropzone-box" id="dropzone">
+              <input type="file" id="device-file-input" accept=".pdf,.docx,.txt,.md" style="display: none;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: var(--space-3); flex: 1 1 240px;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--institute-tint); color: var(--institute); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg width="18" height="18"><use href="#ph-upload-simple"/></svg>
+                  </div>
+                  <div style="text-align: left;">
+                    <div style="font-size: 13px; font-weight: 700; color: var(--ink);">Upload resume (.PDF, .DOCX, .TXT) for ATS &amp; Gemini diagnosis</div>
+                    <div style="font-size: 11px; color: var(--muted);">Extracts document text on server, computes 100-pt ATS breakdown, and generates Gemini AI feedback</div>
+                  </div>
+                </div>
+                <button type="button" id="btn-choose-file" class="btn btn-sm btn-secondary">
+                  <svg width="14" height="14"><use href="#ph-upload-simple"/></svg>
+                  <span>Choose &amp; Upload</span>
+                </button>
+              </div>
+              <div id="upload-status-msg" style="margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--institute); display: none;"></div>
+            </div>
+
+            <!-- Structured Paper Resume Preview / Editable Content -->
             <div class="resume-paper" id="resume-sheet">
-              <!-- Header -->
               <div class="resume-header">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                  <div>
-                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 2px; color: var(--ink);" id="r-name">Aarav Sharma</h2>
-                    <div style="font-size: 13px; font-weight: 600; color: var(--institute); margin-bottom: 4px;" id="r-headline">
-                      Software Development Engineer &bull; Cloud Systems &bull; B.Tech CSE (Batch 2026)
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
+                  <div style="display: flex; align-items: flex-start; gap: 10px;">
+                    <img src="/assets/brand/logo-stacked-mono.jpg" alt="Placement Secretariat Seal" width="44" height="44" style="width: 44px; height: 44px; max-width: 44px; max-height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--surface-3); flex-shrink: 0;">
+                    <div>
+                      <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 2px; color: var(--ink);" id="r-name">Candidate Resume</h2>
+                      <div style="font-size: 13px; font-weight: 600; color: var(--institute); margin-bottom: 4px;" id="r-headline">
+                        Target Role &bull; Version
+                      </div>
+                      <div style="font-size: 11px; color: var(--muted);" id="r-contacts">Select or upload a resume to inspect extracted document text</div>
                     </div>
-                    <div style="font-size: 11px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap;" id="r-contacts">
-                      <span>Email: aarav.sharma@college.edu</span>
-                      <span>Phone: +91 98765 43210</span>
-                      <span>Bengaluru, Karnataka</span>
-                    </div>
                   </div>
-                  <span class="chip chip-success" style="font-size: 11px;">DEFAULT ACTIVE</span>
-                </div>
-              </div>
-
-              <!-- Education Section -->
-              <div>
-                <div class="resume-section-title">Education &amp; Academic Honors</div>
-                <div style="font-size: 12px; margin-bottom: 6px;">
-                  <div style="display: flex; justify-content: space-between;">
-                    <strong>Bachelor of Technology (B.Tech) &mdash; Computer Science &amp; Engineering</strong>
-                    <span style="font-variant-numeric: tabular-nums;">2022 &ndash; 2026</span>
-                  </div>
-                  <div style="color: var(--muted); font-size: 11px;">Institute of Technology &bull; Cumulative CGPA: <strong>8.85 / 10.00</strong> (0 Active Backlogs)</div>
-                </div>
-                <div style="font-size: 12px; margin-bottom: 6px;">
-                  <div style="display: flex; justify-content: space-between;">
-                    <strong>12th Senior Secondary / Pre-University (CBSE)</strong>
-                    <span style="font-variant-numeric: tabular-nums;">2022</span>
-                  </div>
-                  <div style="color: var(--muted); font-size: 11px;">National Public School &bull; Percentage: <strong>92.4%</strong> (JEE Main: 98.74 Percentile)</div>
-                </div>
-                <div style="font-size: 12px;">
-                  <div style="display: flex; justify-content: space-between;">
-                    <strong>10th Secondary School Examination (CBSE)</strong>
-                    <span style="font-variant-numeric: tabular-nums;">2020</span>
-                  </div>
-                  <div style="color: var(--muted); font-size: 11px;">Delhi Public School &bull; Percentage: <strong>94.6%</strong> (Distinction in Math &amp; Science)</div>
-                </div>
-              </div>
-
-              <!-- Technical Skills -->
-              <div>
-                <div class="resume-section-title">Core Technical Competencies</div>
-                <div style="font-size: 12px; line-height: 1.6;" id="r-skills-content">
-                  <div><strong>Languages:</strong> Java 17/21, Python 3, Go (Golang), C++, TypeScript, SQL</div>
-                  <div><strong>Frameworks &amp; Backend:</strong> Spring Boot, Spring Security, Hibernate/JPA, Node.js, Express, REST APIs, GraphQL</div>
-                  <div><strong>Distributed Systems &amp; Cloud:</strong> AWS (EC2, S3, RDS), Docker, Kubernetes, Apache Kafka, Redis In-Memory Cache, PostgreSQL, SQLite</div>
-                  <div><strong>Core Fundamentals:</strong> Data Structures &amp; Algorithms, Object-Oriented Design, Operating Systems, Database Management, System Design</div>
-                </div>
-              </div>
-
-              <!-- Technical Projects -->
-              <div>
-                <div class="resume-section-title">Key Engineering Projects</div>
-                <div style="margin-bottom: var(--space-3);">
-                  <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                    <strong>Placement Assistance Secretariat Platform</strong>
-                    <span class="text-muted" style="font-size: 11px;">Spring Boot &bull; SQLite &bull; Vanilla JS</span>
-                  </div>
-                  <div style="font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 2px;">
-                    &bull; Architected multi-pillar institutional governance hub serving 1,200+ candidates with role-based JWT auth.<br>
-                    &bull; Implemented zero-dependency SVG chart analytics and automated ATS resume diagnostic engine.
-                  </div>
-                </div>
-                <div>
-                  <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                    <strong>High-Throughput Distributed Cache with LRU &amp; TTL Eviction</strong>
-                    <span class="text-muted" style="font-size: 11px;">Go &bull; Raft &bull; Redis Protocol</span>
-                  </div>
-                  <div style="font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 2px;">
-                    &bull; Engineered lock-striped concurrent cache processing 85,000 queries/sec with sub-millisecond p99 latency.<br>
-                    &bull; Integrated Raft consensus replication ensuring zero data loss during simulated node partition failures.
+                  <div class="d-flex align-center gap-2">
+                    <span class="chip chip-neutral" id="r-status-badge" style="font-size: 11px;">PENDING</span>
+                    <span class="chip chip-success" id="r-primary-badge" style="font-size: 11px; display: none;">PRIMARY</span>
                   </div>
                 </div>
               </div>
 
-              <!-- CRT & Certifications -->
-              <div>
-                <div class="resume-section-title">CRT Training &amp; Certifications</div>
-                <div style="font-size: 11px; color: var(--muted); line-height: 1.5;">
-                  &bull; <strong>Campus Recruitment Training (CRT):</strong> Enrolled in 6th Sem Advanced DSA &amp; Mock Technical Interview Track (92.5% Attendance).<br>
-                  &bull; <strong>AWS Certified Solutions Architect &ndash; Associate</strong> &bull; LeetCode Top 5% (Knight Rank, 400+ problems solved).
-                </div>
+              <div class="resume-section-title">Extracted / Editable Resume Text</div>
+              <textarea id="r-extracted-text" class="input-field" rows="16" style="font-family: var(--font-mono); font-size: 12px; line-height: 1.55;" placeholder="Upload a PDF/DOCX/TXT resume above or paste resume text here to analyze..."></textarea>
+              <div class="d-flex justify-between align-center gap-2 mt-3 flex-wrap">
+                <span class="text-xs text-muted" id="r-feedback-line"></span>
+                <button type="button" id="btn-save-analyze-text" class="btn btn-sm btn-primary">
+                  <svg width="14" height="14"><use href="#ph-check"/></svg>
+                  <span>Analyze Edited Text</span>
+                </button>
               </div>
             </div>
           </div>
@@ -271,52 +271,47 @@
                 <div style="display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 11px;">
                   <div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                      <span>Contact &amp; Identity Verification</span>
-                      <strong id="pts-contact">20 / 20 pts</strong>
+                      <span>Target JD Keyword Alignment</span>
+                      <strong id="pts-keywords">0 / 40 pts</strong>
                     </div>
                     <div style="height: 5px; background: var(--surface-3); border-radius: 4px; overflow: hidden;">
-                      <div id="bar-contact" style="width: 100%; height: 100%; background: var(--success);"></div>
+                      <div id="bar-keywords" style="width: 0%; height: 100%; background: var(--institute);"></div>
                     </div>
                   </div>
 
                   <div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                      <span>Target Role Skills Density</span>
-                      <strong id="pts-skills">24 / 25 pts</strong>
+                      <span>Section Completeness (5 Core Sections)</span>
+                      <strong id="pts-sections">0 / 30 pts</strong>
                     </div>
                     <div style="height: 5px; background: var(--surface-3); border-radius: 4px; overflow: hidden;">
-                      <div id="bar-skills" style="width: 96%; height: 100%; background: var(--institute);"></div>
+                      <div id="bar-sections" style="width: 0%; height: 100%; background: var(--success);"></div>
                     </div>
                   </div>
 
                   <div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                      <span>Academic Credentials &amp; 10th/12th</span>
-                      <strong id="pts-edu">20 / 20 pts</strong>
+                      <span>Formatting, Bullets &amp; Word Count</span>
+                      <strong id="pts-fmt">0 / 20 pts</strong>
                     </div>
                     <div style="height: 5px; background: var(--surface-3); border-radius: 4px; overflow: hidden;">
-                      <div id="bar-edu" style="width: 100%; height: 100%; background: var(--accent);"></div>
+                      <div id="bar-fmt" style="width: 0%; height: 100%; background: var(--accent);"></div>
                     </div>
                   </div>
 
                   <div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                      <span>Project Metrics &amp; Quantifiable Evidence</span>
-                      <strong id="pts-exp">18 / 20 pts</strong>
+                      <span>Action Verbs &amp; Quantified Metrics</span>
+                      <strong id="pts-verbs">0 / 10 pts</strong>
                     </div>
                     <div style="height: 5px; background: var(--surface-3); border-radius: 4px; overflow: hidden;">
-                      <div id="bar-exp" style="width: 90%; height: 100%; background: var(--placement);"></div>
+                      <div id="bar-verbs" style="width: 0%; height: 100%; background: var(--placement);"></div>
                     </div>
                   </div>
 
-                  <div>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                      <span>Layout &amp; Parseability Standards</span>
-                      <strong id="pts-fmt">15 / 15 pts</strong>
-                    </div>
-                    <div style="height: 5px; background: var(--surface-3); border-radius: 4px; overflow: hidden;">
-                      <div id="bar-fmt" style="width: 100%; height: 100%; background: var(--success);"></div>
-                    </div>
+                  <div class="d-flex justify-between align-center pt-2 border-top">
+                    <span class="text-muted">Detected Sections: <strong id="present-sections-label">-</strong></span>
+                    <button type="button" id="btn-run-rescore" class="btn btn-sm btn-outline">Run ATS Re-Score</button>
                   </div>
                 </div>
               </div>
@@ -343,6 +338,65 @@
               </div>
             </div>
 
+            <!-- Gemini AI Deep Resume Diagnosis -->
+            <div class="double-bezel mb-6">
+              <div class="double-bezel-inner" style="padding: var(--space-5);">
+                <div class="d-flex justify-between align-center gap-2 mb-3 flex-wrap">
+                  <div class="d-flex align-center gap-2">
+                    <svg width="16" height="16" style="color: var(--institute);"><use href="#ph-sparkles"/></svg>
+                    <strong style="font-size: 12px; color: var(--institute); text-transform: uppercase;">Gemini AI Resume Diagnosis</strong>
+                  </div>
+                  <div class="d-flex align-center gap-2">
+                    <span class="chip chip-neutral" id="gemini-model-chip" style="font-size: 10px;">Standby</span>
+                    <span class="chip chip-accent" id="gemini-fit-badge" style="font-size: 10px;">-- / 100 Fit</span>
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                  <button type="button" id="btn-run-gemini" class="btn btn-sm btn-primary">
+                    <svg width="14" height="14"><use href="#ph-sparkles"/></svg>
+                    <span>Run Gemini AI Diagnosis</span>
+                  </button>
+                  <button type="button" id="btn-toggle-gemini-key" class="btn btn-sm btn-outline">
+                    Custom API Key
+                  </button>
+                </div>
+
+                <div id="gemini-key-bar" style="display: none; padding: 10px; background: var(--surface-2); border: 1px solid var(--surface-3); border-radius: var(--radius-md); margin-bottom: var(--space-3);">
+                  <label class="form-label text-xs" for="gemini-key-input">Optional Client Gemini Key (overrides server .env key for this browser)</label>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <input id="gemini-key-input" type="password" class="input-field" style="flex: 1 1 180px; font-size: 12px;" placeholder="AIza... or AQ...">
+                    <button type="button" id="btn-save-gemini-key" class="btn btn-sm btn-secondary">Save Key</button>
+                    <button type="button" id="btn-clear-gemini-key" class="btn btn-sm btn-outline">Use Server Key</button>
+                  </div>
+                </div>
+
+                <div id="gemini-result-box" style="display: flex; flex-direction: column; gap: 10px; font-size: 12px;">
+                  <div style="padding: 10px 12px; background: var(--surface-2); border-radius: var(--radius-md); border-left: 3px solid var(--institute);">
+                    <div style="font-weight: 700; color: var(--ink); margin-bottom: 2px;" id="gemini-verdict">Ready to evaluate resume</div>
+                    <div style="font-size: 11px; color: var(--muted); line-height: 1.45;" id="gemini-summary">
+                      Upload a resume file or click "Run Gemini AI Diagnosis" to get recruiter-grade feedback, missing role skills, and quantified bullet rewrites powered by Gemini.
+                    </div>
+                  </div>
+                  <div id="gemini-fallback-note" style="display: none; font-size: 11px; color: var(--warning); background: rgba(217, 119, 6, 0.08); padding: 8px 10px; border-radius: var(--radius-sm);"></div>
+                  <div id="gemini-lists-wrap" style="display: none; flex-direction: column; gap: 10px;">
+                    <div>
+                      <div style="font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; margin-bottom: 4px;">Key Strengths</div>
+                      <div id="gemini-strengths" style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--ink-2);"></div>
+                    </div>
+                    <div>
+                      <div style="font-size: 11px; font-weight: 700; color: var(--warning); text-transform: uppercase; margin-bottom: 4px;">Critical Gaps</div>
+                      <div id="gemini-gaps" style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--ink-2);"></div>
+                    </div>
+                    <div id="gemini-rewrites-wrap" style="display: none;">
+                      <div style="font-size: 11px; font-weight: 700; color: var(--institute); text-transform: uppercase; margin-bottom: 4px;">Suggested Bullet Rewrites</div>
+                      <div id="gemini-rewrites" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Recommendations -->
             <div class="double-bezel">
               <div class="double-bezel-inner" style="padding: var(--space-5);">
@@ -362,13 +416,13 @@
   <div id="sprite-container" style="display: none;"></div>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
     import { renderAtsGauge } from '/js/charts.js';
     import StudentDossierService from '/js/student-dossier.js';
 
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
 
@@ -378,209 +432,465 @@
 
     ui.initLayout('resume-ats');
 
-    // Role Templates Dictionary
-    const roleTemplates = {
-      SDE_FULLTIME: {
-        title: "Software Development Engineer (SDE-1)",
-        score: 93,
-        matched: ["Java", "Spring Boot", "Data Structures", "Algorithms", "REST APIs", "PostgreSQL", "Docker", "Git", "System Design"],
-        missing: ["CI/CD Pipelines", "gRPC", "Prometheus Metrics"],
-        recs: [
-          "Include quantifiable latency improvements (e.g. 'reduced query p99 latency by 35%').",
-          "Highlight testing methodologies such as JUnit 5 integration tests and Mockito."
-        ],
-        desc: "Requires strong proficiency in Java/C++, algorithms, clean code architecture, and relational databases."
-      },
-      CLOUD_ENGINEER: {
-        title: "Cloud & DevOps Infrastructure Engineer",
-        score: 89,
-        matched: ["AWS", "Docker", "Kubernetes", "Linux", "Kafka", "Redis", "Distributed Systems"],
-        missing: ["Terraform", "Ansible", "Helm Charts"],
-        recs: [
-          "Add Infrastructure as Code (IaC) tools such as Terraform or CloudFormation.",
-          "Describe container orchestration pod auto-scaling metrics."
-        ],
-        desc: "Requires experience with Kubernetes deployments, cloud infrastructure, event-driven architectures, and distributed caching."
-      },
-      DATA_SCIENTIST: {
-        title: "Data Scientist & Machine Learning Engineer",
-        score: 82,
-        matched: ["Python", "SQL", "Probability", "Algorithms", "PostgreSQL"],
-        missing: ["PyTorch / TensorFlow", "Pandas", "Scikit-Learn", "Feature Engineering"],
-        recs: [
-          "Explicitly list machine learning model benchmarks (e.g. F1-score, Precision/Recall, AUC).",
-          "Incorporate vector embeddings or transformer architectures if targeting AI roles."
-        ],
-        desc: "Requires strong mathematical foundations, regression, neural networks, and high-volume data pipeline engineering."
-      },
-      FRONTEND_WEB: {
-        title: "Frontend & Full-Stack Web Developer",
-        score: 86,
-        matched: ["TypeScript", "React", "REST APIs", "Node.js", "Express", "HTML/CSS"],
-        missing: ["Next.js", "TailwindCSS", "Webpack / Vite", "Redux Toolkit"],
-        recs: [
-          "Detail web performance optimizations (Core Web Vitals, Lighthouse 95+ scores).",
-          "Mention responsive mobile accessibility (WCAG AA standards)."
-        ],
-        desc: "Requires modern JavaScript/TypeScript frameworks, component state architectures, and responsive design systems."
-      },
-      EMBEDDED_CORE: {
-        title: "Embedded Systems & Firmware Engineer",
-        score: 79,
-        matched: ["C++", "Operating Systems", "Microprocessors", "Linux"],
-        missing: ["Embedded C", "RTOS", "UART / I2C / SPI", "ARM Cortex", "Oscilloscopes"],
-        recs: [
-          "Add hardware board details (e.g. STM32, ESP32, Raspberry Pi Pico).",
-          "Document low-level interrupt service routines (ISR) and memory constraints."
-        ],
-        desc: "Requires bare-metal C programming, RTOS scheduling, serial bus protocols, and hardware debugging."
-      },
-      INTERN_2ND_YEAR: {
-        title: "Summer Software Engineering Intern",
-        score: 95,
-        matched: ["Data Structures", "Algorithms", "Java", "Python", "Object-Oriented Design", "10th/12th Distinction"],
-        missing: ["Open Source Contributions", "Hackathon Accolades"],
-        recs: [
-          "Prominently highlight competitive coding ratings (LeetCode, CodeChef, Codeforces).",
-          "Keep resume strictly to one page with active GitHub repository links."
-        ],
-        desc: "Focuses on foundational data structures, OOP principles, quick problem solving, and enthusiasm to learn."
-      }
-    };
+    const user = auth.getUser();
+    const isStaff = ['ADMIN', 'TPO', 'DIRECTOR', 'STAFF', 'FACULTY'].includes(user?.role);
+    const GEMINI_KEY_STORAGE = 'pa_gemini_api_key_v2';
+    const urlId = new URLSearchParams(window.location.search).get('id');
 
     const roleSelect = document.getElementById('target-role-select');
     const customJdInput = document.getElementById('custom-jd-input');
     const gaugeMount = document.getElementById('ats-gauge-mount');
+    const resumeSelect = document.getElementById('resume-version-select');
+    const extractedArea = document.getElementById('r-extracted-text');
+    const studentUploadSelect = document.getElementById('upload-student-select');
+    const uploadTitleInput = document.getElementById('upload-title-input');
 
-    function evaluateAts() {
-      const selected = roleSelect.value;
-      let data = roleTemplates[selected] || roleTemplates.SDE_FULLTIME;
+    let savedResumes = [];
+    let activeResume = null;
 
-      if (selected === 'CUSTOM' && customJdInput.value.trim().length > 10) {
-        data = {
-          title: "Custom Job Description",
-          score: 87,
-          matched: ["Java", "Spring Boot", "SQL", "REST APIs", "Git", "Algorithms"],
-          missing: ["Domain Specific Terms", "Enterprise Tooling"],
-          recs: ["Align exact verbs from the job description into your project impact bullet points."],
-          desc: customJdInput.value.substring(0, 80) + '...'
-        };
+    function getGeminiHeaders() {
+      const k = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      return k ? { 'X-Gemini-Api-Key': k } : {};
+    }
+
+    function setupGeminiKeyControls() {
+      const keyBar = document.getElementById('gemini-key-bar');
+      const keyInput = document.getElementById('gemini-key-input');
+      const toggleBtn = document.getElementById('btn-toggle-gemini-key');
+      const existing = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      if (existing) keyInput.value = existing;
+
+      toggleBtn.addEventListener('click', () => {
+        keyBar.style.display = keyBar.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('btn-save-gemini-key').addEventListener('click', () => {
+        const val = keyInput.value.trim();
+        if (!val) {
+          ui.toast('Enter a Gemini API key or click Use Server Key.', 'warning');
+          return;
+        }
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        keyBar.style.display = 'none';
+        ui.toast('Saved Gemini key for AI assistant & ATS diagnosis.', 'success');
+      });
+      document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+        keyInput.value = '';
+        keyBar.style.display = 'none';
+        ui.toast('Switched to server-configured Gemini API key.', 'info');
+      });
+    }
+
+    function applyGeminiDiagnosis(diag) {
+      if (!diag) return;
+      const chip = document.getElementById('gemini-model-chip');
+      const fitBadge = document.getElementById('gemini-fit-badge');
+      const verdictEl = document.getElementById('gemini-verdict');
+      const summaryEl = document.getElementById('gemini-summary');
+      const fallbackEl = document.getElementById('gemini-fallback-note');
+      const listsWrap = document.getElementById('gemini-lists-wrap');
+      const strengthsEl = document.getElementById('gemini-strengths');
+      const gapsEl = document.getElementById('gemini-gaps');
+      const rewritesWrap = document.getElementById('gemini-rewrites-wrap');
+      const rewritesEl = document.getElementById('gemini-rewrites');
+
+      chip.textContent = diag.aiPowered ? (diag.modelUsed || 'Gemini AI') : 'ATS Fallback Audit';
+      chip.className = diag.aiPowered ? 'chip chip-success' : 'chip chip-warning';
+      fitBadge.textContent = `${diag.aiFitScore ?? 0} / 100 Fit`;
+      verdictEl.textContent = diag.overallVerdict || 'Diagnosis Ready';
+      summaryEl.textContent = diag.executiveSummary || '';
+
+      if (!diag.aiPowered && diag.fallbackReason) {
+        fallbackEl.style.display = 'block';
+        fallbackEl.textContent = `Gemini fallback: ${diag.fallbackReason}`;
+      } else {
+        fallbackEl.style.display = 'none';
+        fallbackEl.textContent = '';
       }
 
-      // Render ATS Gauge Dial
-      gaugeMount.innerHTML = renderAtsGauge({ score: data.score, size: 200 });
+      listsWrap.style.display = 'flex';
+      const strengths = diag.strengths || [];
+      strengthsEl.innerHTML = strengths.length
+        ? strengths.map(s => `<div style="display:flex;gap:6px;"><span style="color:var(--success);font-weight:700;">+</span><span>${ui.escapeHtml(s)}</span></div>`).join('')
+        : '<span class="text-muted">No strengths listed.</span>';
 
-      // Update Section Scores
-      const s = data.score;
-      document.getElementById('pts-skills').textContent = `${Math.round(s * 0.25)} / 25 pts`;
-      document.getElementById('bar-skills').style.width = `${s}%`;
+      const gaps = diag.criticalGaps || [];
+      gapsEl.innerHTML = gaps.length
+        ? gaps.map(g => `<div style="display:flex;gap:6px;"><span style="color:var(--warning);font-weight:700;">!</span><span>${ui.escapeHtml(g)}</span></div>`).join('')
+        : '<span class="chip chip-success" style="font-size:11px;">No critical gaps flagged.</span>';
 
-      // Keywords
-      document.getElementById('matched-chips').innerHTML = data.matched.map(k => `
-        <span class="chip chip-success" style="font-size: 11px;">
-          <svg width="10" height="10"><use href="#ph-check"/></svg> ${k}
-        </span>
-      `).join('');
+      const rewrites = diag.bulletRewrites || [];
+      if (rewrites.length) {
+        rewritesWrap.style.display = 'block';
+        rewritesEl.innerHTML = rewrites.map(rw => `
+          <div class="rewrite-card">
+            <div class="rewrite-label" style="color:var(--muted);">Before</div>
+            <div style="color:var(--muted); margin-bottom:4px;">${ui.escapeHtml(rw.original || '')}</div>
+            <div class="rewrite-label" style="color:var(--institute);">Recommended Rewrite</div>
+            <div style="color:var(--ink); font-weight:600; margin-bottom:3px;">${ui.escapeHtml(rw.improved || '')}</div>
+            ${rw.reason ? `<div style="color:var(--ink-2); font-size:10px;">Why: ${ui.escapeHtml(rw.reason)}</div>` : ''}
+          </div>
+        `).join('');
+      } else {
+        rewritesWrap.style.display = 'none';
+        rewritesEl.innerHTML = '';
+      }
+    }
 
-      document.getElementById('missing-chips').innerHTML = data.missing.map(k => `
-        <span class="chip chip-warning" style="font-size: 11px;">
-          + ${k}
-        </span>
-      `).join('');
+    async function loadStaffStudents() {
+      if (!isStaff) return;
+      document.getElementById('upload-student-wrap').style.display = 'block';
+      try {
+        const res = await api.get('/api/students', { size: 100 });
+        const list = res?.data?.content || res?.data || res?.content || [];
+        if (Array.isArray(list)) {
+          studentUploadSelect.innerHTML = '<option value="">Diagnostic Only (Analyze Without Saving)</option>' +
+            list.map(s => `<option value="${s.id}">${ui.escapeHtml(s.name)} (${ui.escapeHtml(s.rollNo || '')})</option>`).join('');
+        }
+      } catch {}
+    }
 
-      // Recs
-      document.getElementById('recommendations-list').innerHTML = data.recs.map(r => `
+    async function runGeminiDiagnosis() {
+      const text = extractedArea.value.trim();
+      if (!text && !activeResume?.id) {
+        ui.toast('Upload a file or paste resume text first.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-run-gemini');
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Diagnosing with Gemini...</span>';
+      try {
+        const res = await api.post('/api/resumes/diagnose', {
+          resumeId: (!extractedArea.dataset.dirty && activeResume?.id) ? activeResume.id : null,
+          text,
+          targetRole: roleSelect.value,
+          jobDescription: customJdInput.value.trim()
+        }, { headers: getGeminiHeaders() });
+        const payload = res?.data || res;
+        if (payload?.atsBreakdown) applyBreakdown(payload.atsBreakdown);
+        if (payload?.aiDiagnosis) {
+          applyGeminiDiagnosis(payload.aiDiagnosis);
+          ui.toast(
+            payload.aiDiagnosis.aiPowered
+              ? `Gemini Diagnosis Complete (${payload.aiDiagnosis.aiFitScore}/100 Fit)`
+              : 'ATS Fallback Diagnosis Ready',
+            payload.aiDiagnosis.aiPowered ? 'success' : 'info'
+          );
+        }
+      } catch (err) {
+        ui.toast(err.message || 'Gemini diagnosis failed', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
+    }
+
+    function applyBreakdown(b) {
+      if (!b) return;
+      const total = b.totalScore ?? 0;
+      gaugeMount.innerHTML = renderAtsGauge({ score: total, size: 200 });
+
+      document.getElementById('ats-verdict-title').textContent =
+        total >= 80 ? 'Excellent ATS Optimization' : (total >= 60 ? 'Moderate ATS Readiness' : 'Needs Optimization');
+      document.getElementById('ats-verdict-desc').textContent =
+        `Analyzed ${b.wordCount || 0} words across ${(b.presentSections || []).length}/5 core sections.`;
+      document.getElementById('active-wordcount-tag').textContent = `${b.wordCount || 0} Words Audited`;
+
+      const kw = b.keywordScore ?? 0;
+      const sec = b.sectionsScore ?? 0;
+      const fmt = b.formattingScore ?? 0;
+      const verbs = b.actionVerbsScore ?? 0;
+
+      document.getElementById('pts-keywords').textContent = `${kw} / 40 pts`;
+      document.getElementById('bar-keywords').style.width = `${Math.min(100, Math.round((kw / 40) * 100))}%`;
+      document.getElementById('pts-sections').textContent = `${sec} / 30 pts`;
+      document.getElementById('bar-sections').style.width = `${Math.min(100, Math.round((sec / 30) * 100))}%`;
+      document.getElementById('pts-fmt').textContent = `${fmt} / 20 pts`;
+      document.getElementById('bar-fmt').style.width = `${Math.min(100, Math.round((fmt / 20) * 100))}%`;
+      document.getElementById('pts-verbs').textContent = `${verbs} / 10 pts`;
+      document.getElementById('bar-verbs').style.width = `${Math.min(100, Math.round((verbs / 10) * 100))}%`;
+
+      document.getElementById('present-sections-label').textContent =
+        (b.presentSections || []).length ? b.presentSections.join(', ') : 'None detected';
+
+      const matched = b.matchedKeywords || [];
+      document.getElementById('matched-chips').innerHTML = matched.length
+        ? matched.map(k => `<span class="chip chip-success" style="font-size: 11px;"><svg width="10" height="10"><use href="#ph-check"/></svg> ${ui.escapeHtml(k)}</span>`).join('')
+        : '<span class="text-xs text-muted">No target keywords matched yet.</span>';
+
+      const missing = b.missingKeywords || [];
+      document.getElementById('missing-chips').innerHTML = missing.length
+        ? missing.map(k => `<span class="chip chip-warning" style="font-size: 11px;">+ ${ui.escapeHtml(k)}</span>`).join('')
+        : '<span class="chip chip-success" style="font-size: 11px;">All target keywords covered!</span>';
+
+      const recs = b.suggestions || [];
+      document.getElementById('recommendations-list').innerHTML = recs.map(r => `
         <div style="display: flex; gap: 6px;">
           <span style="color: var(--institute); font-weight: 700;">&bull;</span>
-          <span>${r}</span>
+          <span>${ui.escapeHtml(r)}</span>
         </div>
       `).join('');
     }
 
+    function selectResumeObj(r) {
+      activeResume = r;
+      if (!r) return;
+      document.getElementById('active-candidate-tag').textContent = `${r.studentName || 'Student'} (${r.studentRollNo || ''})`;
+      document.getElementById('r-name').textContent = r.title || `Resume v${r.version}`;
+      document.getElementById('r-headline').textContent = `${r.targetRole || 'General'} • Version ${r.version || 1}`;
+      document.getElementById('r-contacts').textContent = `File: ${r.fileUrl || 'Profile Document'}`;
+      document.getElementById('r-status-badge').textContent = r.status || 'PENDING';
+      document.getElementById('r-primary-badge').style.display = r.isPrimary ? 'inline-flex' : 'none';
+      document.getElementById('r-feedback-line').textContent = r.feedback ? `TPO Feedback: ${r.feedback}` : '';
+      extractedArea.value = r.extractedText || '';
+      if (r.targetRole && [...roleSelect.options].some(o => o.value === r.targetRole)) {
+        roleSelect.value = r.targetRole;
+      }
+      if (r.atsBreakdown) {
+        applyBreakdown(r.atsBreakdown);
+      } else {
+        applyBreakdown({ totalScore: r.atsScore || 0, keywordScore: 0, sectionsScore: 0, formattingScore: 0, actionVerbsScore: 0, matchedKeywords: [], missingKeywords: [], presentSections: [], suggestions: ['Click "Run ATS Re-Score" to generate detailed breakdown.'], wordCount: 0 });
+      }
+    }
+
+    async function loadSavedResumes(selectId = null) {
+      try {
+        let list = [];
+        if (selectId && selectId !== 'demo') {
+          const single = await api.get(`/api/resumes/${selectId}`);
+          const obj = single?.data || single;
+          if (obj) list = [obj];
+        } else if (urlId && urlId !== 'demo' && !selectId) {
+          const single = await api.get(`/api/resumes/${urlId}`);
+          const obj = single?.data || single;
+          if (obj) list = [obj];
+        }
+        try {
+          const myRes = isStaff
+            ? await api.get('/api/resumes', { size: 30 })
+            : await api.get('/api/resumes/my');
+          const fetched = myRes?.data?.content || myRes?.data || myRes?.content || (Array.isArray(myRes) ? myRes : []);
+          if (Array.isArray(fetched) && fetched.length > 0) {
+            const seen = new Set(list.map(x => x.id));
+            fetched.forEach(item => { if (!seen.has(item.id)) list.push(item); });
+          }
+        } catch {}
+
+        savedResumes = list;
+        if (savedResumes.length === 0) {
+          resumeSelect.innerHTML = '<option value="">No saved resumes yet — upload one below</option>';
+          applyBreakdown({ totalScore: 0, keywordScore: 0, sectionsScore: 0, formattingScore: 0, actionVerbsScore: 0, matchedKeywords: [], missingKeywords: [], presentSections: [], suggestions: ['Upload a PDF, DOCX, or TXT file on the left, or paste your resume text to run an instant real ATS audit.'], wordCount: 0 });
+          return;
+        }
+
+        resumeSelect.innerHTML = savedResumes.map(r => `
+          <option value="${r.id}">${ui.escapeHtml(r.title || 'Resume v' + r.version)} (${r.atsScore ?? 0}/100)${r.isPrimary ? ' ★ Primary' : ''}</option>
+        `).join('');
+        const target = selectId ? savedResumes.find(x => String(x.id) === String(selectId)) : savedResumes[0];
+        resumeSelect.value = String((target || savedResumes[0]).id);
+        selectResumeObj(target || savedResumes[0]);
+      } catch (err) {
+        ui.toast('Could not load saved resumes: ' + err.message, 'warning');
+      }
+    }
+
+    resumeSelect.addEventListener('change', () => {
+      const found = savedResumes.find(r => String(r.id) === resumeSelect.value);
+      if (found) selectResumeObj(found);
+    });
+
+    async function runRescoreOrAnalyze() {
+      const jd = (roleSelect.value === 'CUSTOM' && customJdInput.value.trim())
+        ? customJdInput.value.trim()
+        : (customJdInput.value.trim() ? customJdInput.value.trim() : roleSelect.value);
+
+      if (activeResume && activeResume.id && !extractedArea.dataset.dirty) {
+        try {
+          const res = await api.post(`/api/resumes/${activeResume.id}/rescore`, { jobDescription: jd });
+          const updated = res?.data || res;
+          if (updated) {
+            savedResumes = savedResumes.map(x => x.id === updated.id ? updated : x);
+            selectResumeObj(updated);
+            ui.toast(`Real ATS Re-Score complete: ${updated.atsScore}/100`, 'success');
+          }
+        } catch (err) {
+          ui.toast(err.message || 'Failed to rescore resume', 'danger');
+        }
+      } else {
+        const text = extractedArea.value.trim();
+        if (!text) {
+          ui.toast('Paste resume text or upload a file first.', 'warning');
+          return;
+        }
+        try {
+          const res = await api.post('/api/resumes/analyze', { text, jobDescription: jd });
+          const breakdown = res?.data || res;
+          applyBreakdown(breakdown);
+          ui.toast(`Analyzed text: ${breakdown.totalScore}/100`, 'success');
+        } catch (err) {
+          ui.toast(err.message || 'Analysis failed', 'danger');
+        }
+      }
+    }
+
+    extractedArea.addEventListener('input', () => { extractedArea.dataset.dirty = '1'; });
+    document.getElementById('btn-run-rescore').addEventListener('click', runRescoreOrAnalyze);
+    document.getElementById('btn-save-analyze-text').addEventListener('click', async () => {
+      const text = extractedArea.value.trim();
+      if (!text) {
+        ui.toast('Please enter resume text to analyze.', 'warning');
+        return;
+      }
+      const jd = customJdInput.value.trim() || roleSelect.value;
+      if (activeResume?.id) {
+        try {
+          const res = await api.put(`/api/resumes/${activeResume.id}`, {
+            content: text,
+            targetRole: roleSelect.value !== 'CUSTOM' ? roleSelect.value : activeResume.targetRole,
+            jobDescription: jd
+          });
+          const updated = res?.data || res;
+          delete extractedArea.dataset.dirty;
+          savedResumes = savedResumes.map(x => x.id === updated.id ? updated : x);
+          selectResumeObj(updated);
+          ui.toast(`Saved & scored: ${updated.atsScore}/100`, 'success');
+          return;
+        } catch {}
+      }
+      const res = await api.post('/api/resumes/analyze', { text, jobDescription: jd });
+      applyBreakdown(res?.data || res);
+      ui.toast('Analyzed resume text!', 'success');
+    });
+
     roleSelect.addEventListener('change', () => {
-      if (roleSelect.value !== 'CUSTOM') {
-        customJdInput.value = roleTemplates[roleSelect.value]?.desc || '';
-      }
-      evaluateAts();
+      if (activeResume?.id) runRescoreOrAnalyze();
     });
 
-    customJdInput.addEventListener('input', () => {
-      if (roleSelect.value === 'CUSTOM') {
-        evaluateAts();
-      }
-    });
-
-    // Device Drag and Drop / Browse Upload
+    // Real File Upload + Parse + ATS + Gemini Diagnosis
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('device-file-input');
+    const chooseFileBtn = document.getElementById('btn-choose-file');
     const statusMsg = document.getElementById('upload-status-msg');
 
     dropzone.addEventListener('click', () => fileInput.click());
-
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
+    chooseFileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
     });
-
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropzone.classList.remove('dragover');
-      const files = e.dataTransfer.files;
-      if (files.length > 0) handleUploadedFile(files[0]);
+      if (e.dataTransfer.files.length > 0) handleUploadedFile(e.dataTransfer.files[0]);
     });
-
     fileInput.addEventListener('change', () => {
-      if (fileInput.files.length > 0) handleUploadedFile(fileInput.files[0]);
+      if (fileInput.files.length > 0) {
+        const chosen = fileInput.files[0];
+        fileInput.value = '';
+        handleUploadedFile(chosen);
+      }
     });
 
-    function handleUploadedFile(file) {
+    async function handleUploadedFile(file) {
       statusMsg.style.display = 'block';
-      statusMsg.textContent = `Parsing "${file.name}" (${(file.size / 1024).toFixed(1)} KB)...`;
+      statusMsg.textContent = `Uploading "${file.name}" (${(file.size / 1024).toFixed(1)} KB) & running Gemini diagnosis...`;
+      chooseFileBtn.disabled = true;
+      try {
+        const extraFields = {
+          targetRole: roleSelect.value !== 'CUSTOM' ? roleSelect.value : 'SDE_FULLTIME',
+          jobDescription: customJdInput.value.trim(),
+          title: uploadTitleInput.value.trim(),
+          useGemini: 'true'
+        };
+        if (isStaff && studentUploadSelect.value) {
+          extraFields.studentId = studentUploadSelect.value;
+        }
+        const res = await api.upload('/api/resumes/upload-diagnose', file, extraFields, {
+          headers: getGeminiHeaders()
+        });
+        const payload = res?.data || res;
+        delete extractedArea.dataset.dirty;
 
-      setTimeout(() => {
-        statusMsg.textContent = `File "${file.name}" uploaded from device! Instant ATS score refreshed.`;
-        ui.toast(`Parsed "${file.name}" from device successfully!`, 'success');
-        evaluateAts();
-      }, 500);
+        if (payload.savedToProfile && payload.savedResume?.id) {
+          await loadSavedResumes(payload.savedResume.id);
+          if (payload.aiDiagnosis) applyGeminiDiagnosis(payload.aiDiagnosis);
+          statusMsg.textContent = `Saved "${file.name}" • ATS ${payload.savedResume.atsScore}/100`;
+          ui.toast(`Uploaded & Diagnosed (${payload.savedResume.atsScore}/100)`, 'success');
+        } else {
+          activeResume = null;
+          document.getElementById('active-candidate-tag').textContent = 'Standalone Diagnostic';
+          document.getElementById('r-name').textContent = uploadTitleInput.value.trim() || payload.fileName || file.name;
+          document.getElementById('r-headline').textContent = `${roleSelect.value} • Diagnostic Preview`;
+          document.getElementById('r-contacts').textContent = `File: ${payload.fileName || file.name} (Not attached to a student profile)`;
+          document.getElementById('r-status-badge').textContent = 'DIAGNOSTIC';
+          document.getElementById('r-primary-badge').style.display = 'none';
+          extractedArea.value = payload.extractedText || '';
+          if (payload.atsBreakdown) applyBreakdown(payload.atsBreakdown);
+          if (payload.aiDiagnosis) applyGeminiDiagnosis(payload.aiDiagnosis);
+          const score = payload.atsBreakdown?.totalScore ?? 0;
+          statusMsg.textContent = `Analyzed "${file.name}" • ATS ${score}/100`;
+          ui.toast(`Diagnostic Complete (${score}/100)`, 'success');
+        }
+      } catch (err) {
+        statusMsg.textContent = `Upload failed: ${err.message}`;
+        ui.toast(err.message || 'Failed to upload & diagnose resume', 'danger');
+      } finally {
+        chooseFileBtn.disabled = false;
+      }
     }
 
-    // Download Active Resume PDF
-    document.getElementById('btn-download-resume-pdf').addEventListener('click', () => {
-      const resumeContent = `
-AARAV SHARMA
-Email: aarav.sharma@college.edu | Phone: +91 98765 43210 | Bengaluru, Karnataka
-GitHub: github.com/aarav-sharma | LinkedIn: linkedin.com/in/aarav-sharma
+    document.getElementById('btn-run-gemini').addEventListener('click', runGeminiDiagnosis);
 
-EDUCATION:
-- B.Tech in Computer Science & Engineering (2022 - 2026) | CGPA: 8.85 / 10.00
-- 12th Senior Secondary (CBSE 2022): 92.4% (JEE Main: 98.74 Percentile)
-- 10th Secondary School (CBSE 2020): 94.6% (Distinction in Science & Mathematics)
-
-CORE SKILLS:
-Java 17/21, Spring Boot, Python, Go, C++, SQL, PostgreSQL, Docker, Kubernetes, AWS, Data Structures & Algorithms
-
-PROJECTS:
-1. Multi-Pillar Placement Assistance Secretariat Platform (Spring Boot, SQLite, Vanilla CSS)
-2. Distributed In-Memory Cache with Raft Replication (Go, Raft, Redis)
-      `;
-      const blob = new Blob([resumeContent], { type: 'text/plain;charset=utf-8' });
+    document.getElementById('btn-download-resume-pdf').addEventListener('click', async () => {
+      if (!activeResume?.id) {
+        ui.toast('No saved resume selected.', 'warning');
+        return;
+      }
+      const token = auth.getToken();
+      const resp = await fetch(`/institute/api/resumes/${activeResume.id}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!resp.ok) {
+        ui.toast('Could not download resume.', 'danger');
+        return;
+      }
+      const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = "Aarav_Sharma_SDE_Resume_2026.txt";
-      link.click();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(activeResume.title || 'resume').replace(/\s+/g, '_')}`;
+      a.click();
       URL.revokeObjectURL(url);
     });
 
-    // Download ATS Scorecard PDF/Print
-    document.getElementById('btn-download-scorecard').addEventListener('click', () => {
-      window.print();
-    });
+    document.getElementById('btn-download-scorecard').addEventListener('click', () => window.print());
 
-    // Initialize
-    evaluateAts();
+    setupGeminiKeyControls();
+    loadStaffStudents();
+
+    const pendingDiagRaw = sessionStorage.getItem('pa_last_resume_diagnosis');
+    let pendingDiag = null;
+    if (pendingDiagRaw) {
+      try { pendingDiag = JSON.parse(pendingDiagRaw); } catch {}
+      sessionStorage.removeItem('pa_last_resume_diagnosis');
+    }
+
+    loadSavedResumes().then(() => {
+      if (pendingDiag) {
+        if (!pendingDiag.savedToProfile && pendingDiag.extractedText) {
+          activeResume = null;
+          document.getElementById('active-candidate-tag').textContent = 'Standalone Diagnostic';
+          document.getElementById('r-name').textContent = pendingDiag.fileName || 'Uploaded Resume';
+          document.getElementById('r-headline').textContent = 'Uploaded Diagnostic Preview';
+          document.getElementById('r-contacts').textContent = `File: ${pendingDiag.fileName || 'Uploaded file'}`;
+          extractedArea.value = pendingDiag.extractedText;
+          if (pendingDiag.atsBreakdown) applyBreakdown(pendingDiag.atsBreakdown);
+        }
+        if (pendingDiag.aiDiagnosis) applyGeminiDiagnosis(pendingDiag.aiDiagnosis);
+      }
+    });
   </script>
 </body>
 </html>

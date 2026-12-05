@@ -18,6 +18,9 @@ public interface RoundResultRepository extends JpaRepository<RoundResult, Long> 
 
     long countByRoundIdAndResult(Long roundId, RoundResultStatus result);
 
+    @Query("SELECT r.round.id, r.result, COUNT(r) FROM RoundResult r WHERE r.round.id IN :roundIds GROUP BY r.round.id, r.result")
+    List<Object[]> countResultStatsByRoundIds(@Param("roundIds") List<Long> roundIds);
+
     @Query("SELECT r.round.orderNo, r.round.roundType, COUNT(r) FROM RoundResult r " +
            "WHERE r.round.drive.id = :driveId AND r.result = 'PASSED' " +
            "GROUP BY r.round.orderNo, r.round.roundType ORDER BY r.round.orderNo ASC")

@@ -19,6 +19,7 @@ public class QuestionResponse {
     private Long driveId;
     private String driveTitle;
     private String companyName;
+    private String title;
     private String role;
     private String roundType;
     private QuestionDifficulty difficulty;

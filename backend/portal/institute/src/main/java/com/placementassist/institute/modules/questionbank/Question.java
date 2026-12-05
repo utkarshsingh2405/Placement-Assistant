@@ -30,6 +30,12 @@ public class Question extends BaseEntity {
     @JoinColumn(name = "drive_id")
     private Drive drive;
 
+    @Column(name = "company_name")
+    private String companyName;
+
+    @Column(name = "title")
+    private String title;
+
     @Column(name = "role")
     private String role;
 

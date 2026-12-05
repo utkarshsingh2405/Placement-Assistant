@@ -15,6 +15,10 @@ public interface ResumeRepository extends JpaRepository<Resume, Long>, JpaSpecif
 
     List<Resume> findByStudentIdOrderByVersionDesc(Long studentId);
 
+    List<Resume> findByStudentIdOrderByIsPrimaryDescVersionDesc(Long studentId);
+
+    Optional<Resume> findTopByStudentIdAndIsPrimaryTrueOrderByVersionDesc(Long studentId);
+
     Optional<Resume> findTopByStudentIdOrderByVersionDesc(Long studentId);
 
     Optional<Resume> findTopByStudentIdAndStatusOrderByVersionDesc(Long studentId, ResumeStatus status);

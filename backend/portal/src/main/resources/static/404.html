@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 - Page Not Found | Placement Assistant</title>
+  <title>404 - Page Not Found | Placement Secretariat</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
   <script>
     (function(){try{var s=localStorage.getItem('pa_theme_preference')||sessionStorage.getItem('pa_theme_preference');if(!s){var m=document.cookie.match(/(?:^|; )pa_theme_preference=(dark|light)/);if(m)s=m[1];}if(!s&&window.name&&window.name.indexOf('pa_theme:')!==-1){var p=window.name.split('pa_theme:')[1];if(p)s=p.split(' ')[0];}var t=(s==='dark')?'dark':'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;}catch(e){}})();
   </script>
@@ -13,19 +14,26 @@
   <link rel="stylesheet" href="/css/03-layout.css">
   <link rel="stylesheet" href="/css/04-components.css">
   <link rel="stylesheet" href="/css/05-patterns.css">
+  <style>
+    html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+    html[data-theme="dark"] .brand-img-light { display: none !important; }
+  </style>
 </head>
 <body class="theme-ground d-flex align-center justify-center" style="min-height: 100vh; padding: var(--space-4);">
   <div class="double-bezel" style="max-width: 580px; width: 100%; text-align: center;">
     <div class="double-bezel-inner" style="padding: var(--space-8) var(--space-6);">
-      <div class="brand-wordmark mb-4 justify-center">
-        <span class="brand-dot"></span>
-        <span class="text-lg fw-bold">Placement Assistant Enterprise</span>
+      <div class="mb-4" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <img src="/assets/brand/logo-stacked-light.jpg" alt="Placement Secretariat" width="80" height="80" class="brand-img-light" style="width:80px;height:80px;max-width:80px;max-height:80px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,43,0.3);">
+        <img src="/assets/brand/logo-stacked-dark.jpg" alt="Placement Secretariat" width="80" height="80" class="brand-img-dark" style="width:80px;height:80px;max-width:80px;max-height:80px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,43,0.3);">
+        <div class="brand-wordmark justify-center">
+          <span class="text-lg fw-bold">Placement Secretariat</span>
+        </div>
       </div>
 
       <div class="text-institute fw-bold" style="font-size: 5rem; line-height: 1; font-family: var(--font-display); margin-bottom: var(--space-2);">404</div>
-      <h1 class="text-xl fw-bold text-ink mb-2">Endpoint or Destination Not Found</h1>
+      <h1 class="text-xl fw-bold text-ink mb-2">Page Not Found</h1>
       <p class="text-muted text-sm mb-6" style="max-width: 420px; margin-left: auto; margin-right: auto; line-height: 1.6;">
-        The requested screen, drive record, or academic page does not exist or may have been relocated across the dual-pillar registry.
+        The page or record you requested does not exist or may have been moved.
       </p>
 
       <div class="d-flex flex-wrap gap-3 justify-center">

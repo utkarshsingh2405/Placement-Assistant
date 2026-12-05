@@ -36,7 +36,7 @@ public class AttendanceController {
         return ResponseEntity.ok(ApiResponse.ok(attendanceService.getAttendanceStats(stageId)));
     }
 
-    @PostMapping("/stages/{stageId}/attendance/check-in")
+@PostMapping({"/stages/{stageId}/attendance/check-in", "/stages/{stageId}/attendance/manual"})
     public ResponseEntity<ApiResponse<Attendance>> checkIn(
             @PathVariable Long stageId,
             @RequestBody Map<String, String> body,
@@ -45,8 +45,8 @@ public class AttendanceController {
 
         String rollNo = body.get("rollNo") != null ? body.get("rollNo") : (rollNoHeader != null ? rollNoHeader : "21CS001");
         String name = body.get("studentName");
-        String mode = body.getOrDefault("mode", "QR_SCAN");
-        String markedBy = principal != null ? principal.getName() : "Scanner";
+        String mode = body.getOrDefault("mode", body.containsKey("rollNo") ? "MANUAL" : "QR_SCAN");
+        String markedBy = principal != null ? principal.getName() : "Staff";
 
         Attendance att = attendanceService.markCheckIn(stageId, rollNo, name, mode, markedBy);
         return ResponseEntity.ok(ApiResponse.ok("Check-in verified", att));

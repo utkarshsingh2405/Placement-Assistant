@@ -20,9 +20,9 @@ public class PortalWebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        CacheControl assetCache = CacheControl.maxAge(1, TimeUnit.HOURS).cachePublic();
+        CacheControl assetCache = CacheControl.noCache().mustRevalidate();
 
-        // Cache static CSS, JS, icons, and textures for faster subsequent page loads
+        // Always revalidate static CSS, JS, icons, and brand assets so deployments take effect immediately
         registry.addResourceHandler("/css/**")
                 .addResourceLocations("classpath:/static/css/")
                 .setCacheControl(assetCache);

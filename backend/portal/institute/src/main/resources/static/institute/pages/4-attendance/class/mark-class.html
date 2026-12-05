@@ -96,7 +96,7 @@
                 <span>Back to Sessions</span>
               </a>
               <button id="btn-save-attendance" class="btn btn-primary btn-sm">
-                <svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg>
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg>
                 <span>Save Attendance</span>
               </button>
             </div>
@@ -117,7 +117,7 @@
                 </div>
                 <div style="min-width: 280px;">
                   <div class="input-icon-wrap">
-                    <svg class="input-icon"><use href="/icons/sprite.svg#magnifying-glass"/></svg>
+                    <svg class="input-icon"><use href="/icons/sprite.svg?v=3#magnifying-glass"/></svg>
                     <input type="text" id="filter-roster-search" class="input input-sm" placeholder="Filter by roll number or student name...">
                   </div>
                 </div>
@@ -146,7 +146,7 @@
               <div style="padding: var(--space-4) var(--space-6); background: var(--surface-2); border-top: 1px solid var(--surface-3); display: flex; justify-content: space-between; align-items: center;">
                 <span class="text-xs text-muted" id="roster-summary">Showing 0 students</span>
                 <button id="btn-save-attendance-bottom" class="btn btn-primary btn-sm">
-                  <svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg>
+                  <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg>
                   <span>Save Attendance</span>
                 </button>
               </div>
@@ -160,7 +160,7 @@
   <script type="module">
     import auth from '/js/core/auth.js';
     import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import ui from '/js/core/ui.js?v=3';
 
     if (!auth.requireAuth()) {
       // redirected
@@ -183,7 +183,8 @@
         loader.innerHTML = ui.renderLoader('Loading class session roster...');
 
         try {
-          const session = await api.get(`/class-sessions/${sessionId}`);
+          const sessionRes = await api.get(`/class-sessions/${sessionId}`);
+          const session = sessionRes?.data || sessionRes || {};
           document.getElementById('session-subject').textContent = session.subject || session.subjectName || 'Class Session';
           document.getElementById('session-branch-sec').textContent = `${session.branch || 'CSE'} - Year ${session.year || session.semester || 4} (${session.section || 'A'})`;
           document.getElementById('session-faculty').textContent = session.faculty || session.facultyName || 'Staff';
@@ -202,7 +203,7 @@
 
           // Load students filtered by branch if available, or all
           const studentsRes = await api.get('/students', { branch: session.branch || undefined, size: 100 });
-          students = Array.isArray(studentsRes) ? studentsRes : (studentsRes?.content || studentsRes?.data || []);
+          students = studentsRes?.content || studentsRes?.data?.content || (Array.isArray(studentsRes?.data) ? studentsRes.data : (Array.isArray(studentsRes) ? studentsRes : []));
 
           loader.style.display = 'none';
           content.style.display = 'block';
@@ -338,14 +339,14 @@
           ui.showToast(`Saved attendance register for ${items.length} students!`, 'success');
           btn1.disabled = false;
           btn2.disabled = false;
-          btn1.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save Attendance</span>`;
-          btn2.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save Attendance</span>`;
+          btn1.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save Attendance</span>`;
+          btn2.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save Attendance</span>`;
         } catch (err) {
           ui.showToast(err.message || 'Failed to save attendance roster', 'danger');
           btn1.disabled = false;
           btn2.disabled = false;
-          btn1.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save Attendance</span>`;
-          btn2.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save Attendance</span>`;
+          btn1.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save Attendance</span>`;
+          btn2.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save Attendance</span>`;
         }
       }
 

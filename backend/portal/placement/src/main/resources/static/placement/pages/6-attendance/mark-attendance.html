@@ -17,6 +17,11 @@
   <link rel="stylesheet" href="/css/05-patterns.css">
   <link rel="stylesheet" href="/css/06-motion.css">
   <link rel="stylesheet" href="/css/07-domains.css">
+  <style>
+    @media (max-width: 1024px) {
+      .attendance-split-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
 </head>
 <body class="theme-ground">
   <div class="app-shell">
@@ -40,13 +45,13 @@
               <option value="1">Round 1 - Online Assessment</option>
             </select>
             <button type="button" class="btn btn-outline" id="export-csv-btn">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#download"></use></svg>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#download"></use></svg>
               Export CSV
             </button>
           </div>
         </header>
 
-        <div class="grid-2-col gap-6 align-start">
+        <div style="display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: var(--space-6); align-items: start;" class="attendance-split-grid">
           <!-- Left: Rotating QR Projector Card -->
           <div class="d-flex flex-column gap-6">
             <div class="bezel-outer">
@@ -80,7 +85,7 @@
                   <input type="text" id="manual-student-roll" class="form-control font-mono uppercase" placeholder="Enter Roll Number (e.g. 21CS001)" required>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
-                  <svg class="icon icon-sm"><use href="/icons/sprite.svg#check-circle"></use></svg>
+                  <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check-circle"></use></svg>
                   Mark Present
                 </button>
               </form>
@@ -95,20 +100,20 @@
                 <span class="text-xs text-muted" id="attendee-count-sub">0 candidates checked in</span>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="refresh-attendance-btn">
-                <svg class="icon icon-sm"><use href="/icons/sprite.svg#arrows-clockwise"></use></svg>
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#arrows-clockwise"></use></svg>
                 Refresh
               </button>
             </div>
 
-            <div class="table-responsive">
-              <table class="data-table mb-0" id="attendees-table">
+            <div class="ledger-container">
+              <table class="ledger-table data-table mb-0" id="attendees-table">
                 <thead>
                   <tr>
-                    <th style="width: 22%;">Roll Number</th>
-                    <th style="width: 32%;">Candidate Name</th>
-                    <th style="width: 18%;">Method</th>
-                    <th style="width: 16%;">Check-in</th>
-                    <th class="text-end" style="width: 12%;">Status</th>
+                    <th>Roll No</th>
+                    <th>Candidate Name</th>
+                    <th>Method</th>
+                    <th>Check-in</th>
+                    <th class="text-end">Status</th>
                   </tr>
                 </thead>
                 <tbody id="attendees-tbody">
@@ -125,20 +130,20 @@
   </div>
 
   <script type="module">
-    import auth from '/js/auth.js';
-    import ui from '/js/ui.js';
-    import api from '/js/api.js';
+    import auth from '/js/core/auth.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
+    import api from '/js/core/api.js?v=4';
 
     if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR', 'STUDENT', 'STAFF', 'COMPANY'])) {}
 
-    ui.initLayout('attendance');
+    ui.initLayout('attendance-qr');
 
     let currentAttendees = [];
     let currentStageId = 1;
 
     async function loadStagesList() {
       try {
-        const drivesRes = await api.get('/drives/all');
+        const drivesRes = await api.get('/api/drives/all');
         const drives = Array.isArray(drivesRes) ? drivesRes : (drivesRes?.data || []);
         const selector = document.getElementById('stage-selector');
 
@@ -147,7 +152,7 @@
           const comp = d.company?.name || d.companyName || 'Drive';
           if (d.stages && d.stages.length > 0) {
             d.stages.forEach(s => {
-              optionsHtml += `<option value="${s.id}">[${ui.escapeHtml(comp)}] ${ui.escapeHtml(s.roundName || s.name)}</option>`;
+              optionsHtml += `<option value="${s.id}">[${ui.escapeHtml(comp)}] ${ui.escapeHtml(s.roundName || s.stageName || s.name)}</option>`;
             });
           } else {
             optionsHtml += `<option value="${d.id}">[${ui.escapeHtml(comp)}] Round 1 Evaluation</option>`;
@@ -167,44 +172,50 @@
       }
     }
 
+    let currentQrBlobUrl = null;
     async function loadStageQr() {
       const qrWrapper = document.getElementById('qr-code-wrapper');
       try {
-        const res = await api.get(`/stages/${currentStageId}/attendance/qr`);
-        const data = res?.data || res || {};
-        const qrImage = data.qrCodeBase64 || data.qrImage || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=STAGE_${currentStageId}_TOKEN_${Date.now()}`;
-        document.getElementById('session-pin-display').textContent = data.sessionPin || `STG-${currentStageId}09`;
-
-        qrWrapper.innerHTML = `<img src="${qrImage}" alt="Check-in QR" style="width: 200px; height: 200px; border-radius: 8px; border: 4px solid var(--surface-2);">`;
-      } catch {
-        qrWrapper.innerHTML = `
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=STAGE_${currentStageId}_TOKEN" alt="QR" style="width: 200px; height: 200px; border-radius: 8px; border: 4px solid var(--surface-2);">
-        `;
-      }
+        document.getElementById('session-pin-display').textContent = `STG-${currentStageId}09`;
+        const token = auth.getToken();
+        const resp = await fetch(`/placement/api/stages/${currentStageId}/attendance/qr`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          if (currentQrBlobUrl) URL.revokeObjectURL(currentQrBlobUrl);
+          currentQrBlobUrl = URL.createObjectURL(blob);
+          qrWrapper.innerHTML = `<img src="${currentQrBlobUrl}" alt="Check-in QR" style="width: 200px; height: 200px; border-radius: 8px; border: 4px solid var(--surface-2); background: #fff;">`;
+          return;
+        }
+      } catch {}
+      qrWrapper.innerHTML = `<div class="text-xs text-muted p-4">Use Session PIN <strong>STG-${ui.escapeHtml(String(currentStageId))}09</strong> for verification.</div>`;
     }
 
     async function loadAttendees() {
       const tbody = document.getElementById('attendees-tbody');
       try {
-        const res = await api.get(`/stages/${currentStageId}/attendance`);
+        const res = await api.get(`/api/stages/${currentStageId}/attendance`);
         currentAttendees = Array.isArray(res) ? res : (res?.data || []);
         document.getElementById('attendee-count-sub').textContent = `${currentAttendees.length} candidates checked in`;
 
         if (currentAttendees.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">${ui.renderEmpty('No attendees checked in yet', 'Candidates will populate as QR codes are scanned at the venue.')}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">${ui.renderEmpty('No attendees checked in yet', 'Candidates will populate as QR codes are scanned or verified manually.')}</td></tr>`;
           return;
         }
 
         tbody.innerHTML = currentAttendees.map(a => {
-          const checkinTime = a.markedAt ? new Date(a.markedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'Verified';
+          const rawTs = a.markedAt || a.checkInTime;
+          const checkinTime = rawTs ? new Date(rawTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Verified';
+          const status = a.status || 'PRESENT';
           return `
             <tr>
               <td class="font-mono fw-semibold text-ink">${ui.escapeHtml(a.rollNo || '21CS001')}</td>
-              <td><span class="fw-semibold text-ink text-sm">${ui.escapeHtml(a.studentName || 'Student Candidate')}</span></td>
-              <td><span class="chip chip-muted text-xs">${ui.escapeHtml(a.checkinMethod || 'QR_SCAN')}</span></td>
+              <td><span class="fw-semibold text-ink text-sm">${ui.escapeHtml(a.studentName || a.rollNo || 'Student')}</span></td>
+              <td><span class="chip chip-muted text-xs">${ui.escapeHtml(a.checkInMode || a.checkinMethod || 'QR_SCAN')}</span></td>
               <td class="text-xs text-muted tabular-nums">${ui.escapeHtml(checkinTime)}</td>
               <td class="text-end">
-                <span class="status-chip status-placed"><span class="status-dot"></span> PRESENT</span>
+                <span class="status-chip status-placed"><span class="status-dot"></span> ${ui.escapeHtml(status)}</span>
               </td>
             </tr>
           `;
@@ -225,19 +236,19 @@
     document.getElementById('manual-student-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('manual-student-roll');
-      const roll = input.value.trim();
+      const roll = input.value.trim().toUpperCase();
       if (!roll) return;
 
       try {
-        await api.post(`/stages/${currentStageId}/attendance/manual`, {
+        await api.post(`/api/stages/${currentStageId}/attendance/check-in`, {
           rollNo: roll,
-          studentName: 'Candidate ' + roll
+          mode: 'MANUAL'
         });
-        ui.showToast(`Marked ${roll} present!`);
+        ui.toast(`Marked ${roll} present!`, 'success');
         input.value = '';
         loadAttendees();
       } catch (err) {
-        ui.showToast(err.message || 'Failed to mark candidate', 'danger');
+        ui.toast(err.message || 'Failed to mark candidate', 'danger');
       }
     });
 

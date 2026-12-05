@@ -13,9 +13,19 @@ public interface QuestionMapper {
 
     @Mapping(target = "driveId", source = "drive.id")
     @Mapping(target = "driveTitle", source = "drive.title")
-    @Mapping(target = "companyName", source = "drive.company.name")
+    @Mapping(target = "companyName", expression = "java(resolveCompanyName(question))")
     @Mapping(target = "tags", expression = "java(question.getTagsList())")
     QuestionResponse toResponse(Question question);
+
+    default String resolveCompanyName(Question question) {
+        if (question.getCompanyName() != null && !question.getCompanyName().isBlank()) {
+            return question.getCompanyName();
+        }
+        if (question.getDrive() != null && question.getDrive().getCompany() != null) {
+            return question.getDrive().getCompany().getName();
+        }
+        return null;
+    }
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "drive", ignore = true)

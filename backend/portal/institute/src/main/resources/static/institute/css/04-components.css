@@ -252,6 +252,63 @@ html[data-theme="dark"] .textarea-field {
   font-weight: 600;
 }
 
+/* Status Chip Equivalents (used across Institute & Placement dossiers) */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.1;
+  background-color: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--surface-3);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.status-placed,
+.status-success,
+.status-active,
+.status-ongoing {
+  background-color: var(--success-tint);
+  color: var(--success);
+  border-color: transparent;
+}
+
+.status-warning,
+.status-upcoming,
+.status-info {
+  background-color: var(--info-tint);
+  color: var(--info);
+  border-color: transparent;
+}
+
+.status-warning {
+  background-color: var(--warning-tint);
+  color: var(--warning);
+}
+
+.status-danger {
+  background-color: var(--danger-tint);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.status-neutral,
+.status-completed {
+  background-color: var(--surface-2);
+  color: var(--muted);
+}
+
 /* Quick Fill Demo Chips */
 .demo-chip {
   display: inline-flex;
@@ -324,8 +381,27 @@ dialog.modal-dialog {
   padding: var(--space-8);
   max-width: 540px;
   width: 90vw;
+  max-height: 90dvh;
+  overflow-y: auto;
   box-shadow: var(--shadow-dialog);
   outline: none;
+}
+
+dialog.custom-dialog {
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(640px, calc(100vw - 24px));
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  dialog.modal-dialog {
+    padding: var(--space-4);
+    width: calc(100vw - 20px);
+  }
 }
 
 dialog.modal-dialog::backdrop {
@@ -393,7 +469,9 @@ dialog.modal-dialog::backdrop {
    ========================================================================== */
 .ledger-container {
   border-radius: var(--radius-card);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
@@ -415,33 +493,53 @@ dialog.modal-dialog::backdrop {
   font-weight: 600;
 }
 
-.ledger-table {
+.ledger-table,
+.data-table {
   width: 100%;
   border-collapse: collapse;
+  font-family: var(--font-sans);
 }
 
-.ledger-table th {
+.ledger-table th,
+.data-table th {
   background-color: var(--surface-2);
   color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 600;
   text-align: left;
   padding: 12px 16px;
+  border-bottom: 1px solid var(--surface-3);
   position: sticky;
   top: 0;
   z-index: 10;
+  white-space: nowrap;
 }
 
-.ledger-table td {
-  padding: 14px 16px;
+.ledger-table td,
+.data-table td {
+  padding: 13px 16px;
   font-size: var(--text-sm);
   color: var(--ink);
   border-bottom: 1px solid var(--surface-2);
   font-variant-numeric: tabular-nums;
+  vertical-align: middle;
 }
 
-.ledger-table tbody tr:hover {
+.ledger-table tbody tr:hover,
+.data-table tbody tr:hover {
   background-color: var(--surface-2);
+}
+
+.ledger-table tbody tr:last-child td,
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table th.text-end,
+.data-table td.text-end,
+.ledger-table th.text-end,
+.ledger-table td.text-end {
+  text-align: right;
 }
 
 .ledger-edit-cell {

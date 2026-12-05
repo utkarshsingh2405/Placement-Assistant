@@ -24,6 +24,16 @@ public class DriveRoundController {
         this.service = service;
     }
 
+    @GetMapping("/api/rounds")
+    @Operation(summary = "List all evaluation rounds across campus drives with candidate stats")
+    public ResponseEntity<ApiResponse<List<DriveRoundResponse>>> listAllRounds(
+            @RequestParam(required = false) Long driveId,
+            @RequestParam(required = false) Boolean activeOnly,
+            @RequestParam(required = false) String search) {
+        List<DriveRoundResponse> response = service.getAllRounds(driveId, activeOnly, search);
+        return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
     @GetMapping("/api/rounds/{roundId}")
     @Operation(summary = "Get single evaluation round details")
     public ResponseEntity<ApiResponse<DriveRoundResponse>> getRound(@PathVariable Long roundId) {
@@ -72,7 +82,7 @@ public class DriveRoundController {
     }
 
     @GetMapping("/api/rounds/{roundId}/results")
-    @PreAuthorize("hasAnyRole('TPO', 'DIRECTOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TPO', 'DIRECTOR', 'ADMIN', 'STAFF', 'FACULTY')")
     @Operation(summary = "Get candidate scores and results for a round")
     public ResponseEntity<ApiResponse<List<RoundResultResponse>>> getRoundResults(@PathVariable Long roundId) {
         List<RoundResultResponse> response = service.getResultsForRound(roundId);

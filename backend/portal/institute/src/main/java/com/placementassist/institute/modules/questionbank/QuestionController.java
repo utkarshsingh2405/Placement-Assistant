@@ -2,8 +2,11 @@ package com.placementassist.institute.modules.questionbank;
 
 import com.placementassist.institute.common.enums.QuestionDifficulty;
 import com.placementassist.institute.modules.questionbank.dto.CreateQuestionRequest;
+import com.placementassist.institute.modules.questionbank.dto.GenerateQuestionRequest;
+import com.placementassist.institute.modules.questionbank.dto.QuestionGenerationResponse;
 import com.placementassist.institute.modules.questionbank.dto.QuestionResponse;
 import com.placementassist.institute.modules.questionbank.dto.UpdateQuestionRequest;
+import org.springframework.security.core.Authentication;
 import com.placementassist.shared.api.ApiResponse;
 import com.placementassist.shared.api.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,22 +30,35 @@ import java.util.List;
 public class QuestionController {
 
     private final QuestionService service;
+    private final GeminiQuestionGeneratorService geminiQuestionGeneratorService;
 
-    public QuestionController(QuestionService service) {
+    public QuestionController(
+            QuestionService service,
+            GeminiQuestionGeneratorService geminiQuestionGeneratorService) {
         this.service = service;
+        this.geminiQuestionGeneratorService = geminiQuestionGeneratorService;
     }
 
     @GetMapping
-    @Operation(summary = "Search question bank with filters and pagination")
+    @Operation(summary = "Search question bank with company, year, and role filters")
     public ResponseEntity<ApiResponse<PageResponse<QuestionResponse>>> listQuestions(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long driveId,
+            @RequestParam(required = false) String company,
+            @RequestParam(required = false) Integer askedYear,
             @RequestParam(required = false) String role,
             @RequestParam(required = false) String roundType,
             @RequestParam(required = false) QuestionDifficulty difficulty,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        PageResponse<QuestionResponse> response = service.listQuestions(search, driveId, role, roundType, difficulty, pageable);
+            @PageableDefault(size = 50, sort = "askedYear", direction = Sort.Direction.DESC) Pageable pageable) {
+        PageResponse<QuestionResponse> response = service.listQuestions(
+                search, driveId, company, askedYear, role, roundType, difficulty, pageable);
         return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    @GetMapping("/filters")
+    @Operation(summary = "Get available companies and years for question bank filtering")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> getFilterMetadata() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getFilterMetadata()));
     }
 
     @GetMapping("/random")
@@ -60,6 +76,26 @@ public class QuestionController {
     public ResponseEntity<ApiResponse<QuestionResponse>> getQuestionById(@PathVariable Long id) {
         QuestionResponse response = service.getQuestionById(id);
         return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    @PostMapping("/generate-ai")
+    @Operation(summary = "Generate fact-checked, web-grounded interview questions via Gemini API (Staff can save directly to bank)")
+    public ResponseEntity<ApiResponse<QuestionGenerationResponse>> generateWithGemini(
+            @RequestBody GenerateQuestionRequest request,
+            @RequestHeader(value = "X-Gemini-Api-Key", required = false) String geminiApiKey,
+            Authentication authentication) {
+        boolean canSave = authentication != null && authentication.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().contains("ADMIN")
+                        || a.getAuthority().contains("TPO")
+                        || a.getAuthority().contains("DIRECTOR")
+                        || a.getAuthority().contains("STAFF")
+                        || a.getAuthority().contains("FACULTY"));
+        QuestionGenerationResponse response = geminiQuestionGeneratorService.generateQuestions(request, canSave, geminiApiKey);
+        return ResponseEntity.ok(ApiResponse.ok(
+                response.savedCount() > 0
+                        ? ("Generated & saved " + response.savedCount() + " verified questions")
+                        : "Generated preview questions via Gemini",
+                response));
     }
 
     @PostMapping

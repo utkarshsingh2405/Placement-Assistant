@@ -217,6 +217,40 @@ public class RestInstituteClient implements InstituteClient {
     }
 
     @Override
+    public List<ResumeDto> getStudentResumes(Long studentId) {
+        try {
+            var res = getRestClient().get()
+                    .uri(getEndpoint("/api/integration/students/{id}/resumes"), studentId)
+                    .header("X-API-KEY", apiKey)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+            if (res != null && res.containsKey("data") && res.get("data") != null) {
+                return MAPPER.convertValue(res.get("data"), new TypeReference<List<ResumeDto>>() {});
+            }
+        } catch (Exception ex) {
+            log.warn("Institute service error fetching resumes for student {}: {}", studentId, ex.getMessage());
+        }
+        return List.of();
+    }
+
+    @Override
+    public Optional<ResumeDto> getResumeById(Long resumeId) {
+        try {
+            var res = getRestClient().get()
+                    .uri(getEndpoint("/api/integration/resumes/{resumeId}"), resumeId)
+                    .header("X-API-KEY", apiKey)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+            if (res != null && res.containsKey("data") && res.get("data") != null) {
+                return Optional.ofNullable(MAPPER.convertValue(res.get("data"), ResumeDto.class));
+            }
+        } catch (Exception ex) {
+            log.warn("Institute service error fetching resume {}: {}", resumeId, ex.getMessage());
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public List<OpportunityDto> getInternships() {
         try {
             var res = getRestClient().get()

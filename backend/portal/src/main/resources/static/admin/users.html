@@ -8,8 +8,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
-    <title>User Administration & Directory - PlacementAssist Portal</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <title>User Administration & Directory - Placement Secretariat</title>
+    <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
+    <link rel="apple-touch-icon" href="/assets/brand/logo-emblem-gold.jpg">
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,8 +30,8 @@
     <header class="navbar navbar-expand-lg bg-surface border-bottom px-3 py-2 sticky-top shadow-sm">
         <div class="container-fluid">
             <a href="/choose-domain.html" class="d-flex align-items-center gap-2 text-decoration-none">
-                <span class="fs-4">🎓</span>
-                <span class="fw-bold fs-5 font-heading text-dark">Placement<span class="text-primary">Assist</span></span>
+                <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="32" height="32" style="width:32px;height:32px;max-width:32px;max-height:32px;border-radius:8px;object-fit:cover;border:1px solid rgba(184,137,43,0.4);flex-shrink:0;">
+                <span class="fw-bold fs-5 font-heading text-dark">Placement <span class="text-primary">Secretariat</span></span>
                 <span class="badge bg-danger-soft text-danger font-monospace small ms-2">ADMIN CONSOLE</span>
             </a>
 
@@ -265,11 +266,13 @@
     <script type="module">
         import auth from '/js/auth.js';
         import api from '/js/api.js';
+        import aiAssistant from '/js/components/ai-assistant.js?v=3';
 
         // Restrict to ADMIN, DIRECTOR, and TPO
         if (!auth.canManage()) {
             window.location.href = '/choose-domain.html';
         }
+        aiAssistant.init();
 
         // Logout
         document.getElementById('logout-btn').addEventListener('click', () => {
@@ -447,7 +450,7 @@
             tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>`;
             try {
                 const res = await api.get('/api/admin/audit-logs', { size: 50 });
-                const logs = res.data?.content || [];
+                const logs = res?.content || res?.data?.content || [];
                 if (logs.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted font-sans">No audit logs recorded yet.</td></tr>`;
                     return;

@@ -60,7 +60,7 @@
           </div>
           <div class="d-flex gap-2">
             <a href="/institute/pages/8-internships/internship-form.html" class="btn btn-primary" id="btn-add-internship">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
               <span>Post Internship</span>
             </a>
           </div>
@@ -73,7 +73,7 @@
               <div class="form-col-5">
                 <label for="filter-search" class="form-label">Search Roles & Organizations</label>
                 <div class="input-icon-wrap">
-                  <svg class="icon input-icon"><use href="/icons/sprite.svg#magnifying-glass"></use></svg>
+                  <svg class="icon input-icon"><use href="/icons/sprite.svg?v=3#magnifying-glass"></use></svg>
                   <input type="text" id="filter-search" class="form-control" placeholder="Search by role, company, or tech stack...">
                 </div>
               </div>
@@ -200,7 +200,7 @@
                       <span class="chip chip-muted text-xs uppercase" style="font-size: 10px; font-weight: 600;">HIRING</span>
                     </div>
                     <button type="button" class="btn-icon bookmark-btn" data-id="${item.id}" title="Toggle Bookmark" aria-label="Bookmark">
-                      <svg class="icon icon-sm" style="${isBookmarked ? 'fill: var(--brass); stroke: var(--brass);' : ''}"><use href="/icons/sprite.svg#bookmark-simple"></use></svg>
+                      <svg class="icon icon-sm" style="${isBookmarked ? 'fill: var(--brass); stroke: var(--brass);' : ''}"><use href="/icons/sprite.svg?v=3#bookmark-simple"></use></svg>
                     </button>
                   </div>
 
@@ -212,7 +212,7 @@
                   
                   <div class="text-xs text-muted mb-3 d-flex align-center gap-2 flex-wrap">
                     <div class="d-flex align-center gap-1">
-                      <svg class="icon icon-xs"><use href="/icons/sprite.svg#buildings"></use></svg>
+                      <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#buildings"></use></svg>
                       <span class="fw-semibold text-ink-2">${ui.escapeHtml(company)}</span>
                     </div>
                     ${location ? `<span>&bull;</span> <span class="text-muted">${ui.escapeHtml(location)}</span>` : ''}
@@ -249,13 +249,13 @@
                     <a href="/institute/pages/8-internships/internship-detail.html?id=${item.id}" class="btn-pill-nested" title="View Opportunity Details">
                       <span>Inspect</span>
                       <span class="btn-nested-circle">
-                        <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                       </span>
                     </a>
                     ${realLink && realLink !== '#' ? `
                       <a href="${ui.escapeHtml(realLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; white-space: nowrap; border-radius: 9999px; display: inline-flex; align-items: center; gap: 3px;" title="Open Career Portal">
                         <span>Portal</span>
-                        <svg class="icon" style="width: 10px; height: 10px;"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                        <svg class="icon" style="width: 10px; height: 10px;"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                       </a>
                     ` : ''}
                   </div>

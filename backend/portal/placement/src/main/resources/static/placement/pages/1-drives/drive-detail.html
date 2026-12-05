@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" data-domain="placement">
+
 <head>
   <script>
-    (function(){try{var s=localStorage.getItem('pa_theme_preference')||sessionStorage.getItem('pa_theme_preference');if(!s){var m=document.cookie.match(/(?:^|; )pa_theme_preference=(dark|light)/);if(m)s=m[1];}if(!s&&window.name&&window.name.indexOf('pa_theme:')!==-1){var p=window.name.split('pa_theme:')[1];if(p)s=p.split(' ')[0];}var t=(s==='dark')?'dark':'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;}catch(e){}})();
+    (function () { try { var s = localStorage.getItem('pa_theme_preference') || sessionStorage.getItem('pa_theme_preference'); if (!s) { var m = document.cookie.match(/(?:^|; )pa_theme_preference=(dark|light)/); if (m) s = m[1]; } if (!s && window.name && window.name.indexOf('pa_theme:') !== -1) { var p = window.name.split('pa_theme:')[1]; if (p) s = p.split(' ')[0]; } var t = (s === 'dark') ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.colorScheme = t; } catch (e) { } })();
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
   <title>Drive Dossier — Placement Season</title>
-  
+
   <link rel="stylesheet" href="/css/00-tokens.css">
   <link rel="stylesheet" href="/css/01-reset.css">
   <link rel="stylesheet" href="/css/02-typography.css">
@@ -19,6 +20,7 @@
   <link rel="stylesheet" href="/css/06-motion.css">
   <link rel="stylesheet" href="/css/07-domains.css">
 </head>
+
 <body class="theme-ground">
   <div class="grain-overlay"></div>
 
@@ -37,7 +39,9 @@
           <!-- Breadcrumb Navigation Bar -->
           <div class="breadcrumb-bar mb-4">
             <a href="/placement/pages/1-drives/drive-list.html" class="nav-crumb">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#arrow-left"></use></svg>
+              <svg class="icon icon-sm">
+                <use href="/icons/sprite.svg?v=3#arrow-left"></use>
+              </svg>
               All Placement Drives
             </a>
             <span class="crumb-separator">/</span>
@@ -49,7 +53,8 @@
             <div class="bezel-inner p-6">
               <div class="d-flex flex-wrap justify-between align-start gap-4">
                 <div class="d-flex align-center gap-4">
-                  <span class="avatar avatar-lg avatar-placement" id="company-initial-badge" style="font-size: 1.75rem; width: 64px; height: 64px;">
+                  <span class="avatar avatar-lg avatar-placement" id="company-initial-badge"
+                    style="font-size: 1.75rem; width: 64px; height: 64px;">
                     C
                   </span>
                   <div>
@@ -67,7 +72,8 @@
                       <span>&bull;</span>
                       <span>Location: <span id="drive-location" class="text-ink">Bengaluru / Hyderabad</span></span>
                       <span>&bull;</span>
-                      <span>Date: <strong class="text-ink tabular-nums" id="drive-date-display">Season 2026</strong></span>
+                      <span>Date: <strong class="text-ink tabular-nums" id="drive-date-display">Season
+                          2026</strong></span>
                     </div>
                   </div>
                 </div>
@@ -93,11 +99,14 @@
               <div class="bezel-outer mb-6">
                 <div class="bezel-inner p-5">
                   <h3 class="text-base fw-semibold text-ink mb-3 d-flex align-center gap-2">
-                    <svg class="icon icon-sm text-placement"><use href="/icons/sprite.svg#file-text"></use></svg>
+                    <svg class="icon icon-sm text-placement">
+                      <use href="/icons/sprite.svg?v=3#file-text"></use>
+                    </svg>
                     Job Specification &amp; Overview
                   </h3>
                   <p class="text-sm text-ink-2 lh-relaxed mb-4" id="drive-description-text">
-                    Comprehensive campus hiring for high-performance software engineering, product innovation, and systems architecture.
+                    Comprehensive campus hiring for high-performance software engineering, product innovation, and
+                    systems architecture.
                   </p>
 
                   <h4 class="text-xs uppercase text-muted tracking-wider mb-3">Key Hiring Parameters</h4>
@@ -118,15 +127,36 @@
                 </div>
               </div>
 
+              <!-- Campus Drive Application & Eligibility Form -->
+              <div class="bezel-outer mb-6" id="drive-application-desk">
+                <div class="bezel-inner p-5">
+                  <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <h3 class="text-base fw-semibold text-ink mb-0 d-flex align-center gap-2">
+                      <svg class="icon icon-sm text-placement">
+                        <use href="/icons/sprite.svg?v=4#check-circle"></use>
+                      </svg>
+                      Drive Application &amp; Eligibility Desk
+                    </h3>
+                    <span id="apply-desk-badge" class="status-chip status-neutral">Checking status...</span>
+                  </div>
+                  <div id="drive-application-desk-body">
+                    <div class="text-sm text-muted">Loading application eligibility &amp; resume options...</div>
+                  </div>
+                </div>
+              </div>
+
               <!-- Registered Pipeline / Candidates Preview (For TPO & Director) -->
               <div class="bezel-outer" id="candidates-pipeline-section" style="display: none;">
                 <div class="bezel-inner p-5">
                   <div class="d-flex justify-between align-center mb-3">
                     <h3 class="text-base fw-semibold text-ink mb-0 d-flex align-center gap-2">
-                      <svg class="icon icon-sm text-accent"><use href="/icons/sprite.svg#users"></use></svg>
+                      <svg class="icon icon-sm text-accent">
+                        <use href="/icons/sprite.svg?v=3#users"></use>
+                      </svg>
                       Candidate Applications Pipeline
                     </h3>
-                    <a href="#" id="view-all-apps-link" class="text-xs text-placement fw-semibold">Open Kanban Board &rarr;</a>
+                    <a href="#" id="view-all-apps-link" class="text-xs text-placement fw-semibold">Open Kanban Board
+                      &rarr;</a>
                   </div>
                   <div class="ledger-container">
                     <table class="ledger-table" id="drive-candidates-table">
@@ -140,7 +170,9 @@
                         </tr>
                       </thead>
                       <tbody id="drive-candidates-tbody">
-                        <tr><td colspan="5" class="text-center text-muted p-4">Loading applicants...</td></tr>
+                        <tr>
+                          <td colspan="5" class="text-center text-muted p-4">Loading applicants...</td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -154,7 +186,9 @@
                 <div class="bezel-inner p-5">
                   <div class="d-flex justify-between align-center mb-4">
                     <h3 class="text-base fw-semibold text-ink mb-0 d-flex align-center gap-2">
-                      <svg class="icon icon-sm text-placement"><use href="/icons/sprite.svg#git-commit"></use></svg>
+                      <svg class="icon icon-sm text-placement">
+                        <use href="/icons/sprite.svg?v=3#git-commit"></use>
+                      </svg>
                       Evaluation Stages Timeline
                     </h3>
                     <div id="stages-admin-controls" class="d-none">
@@ -181,7 +215,9 @@
         <div class="dialog-header d-flex justify-between align-center p-4 border-bottom">
           <h3 class="text-lg fw-semibold text-ink mb-0">Update Drive Specification</h3>
           <button type="button" class="btn-icon" id="btn-close-edit-drive" aria-label="Close dialog">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+            <svg class="icon icon-sm">
+              <use href="/icons/sprite.svg?v=3#x"></use>
+            </svg>
           </button>
         </div>
 
@@ -231,11 +267,11 @@
   <div id="sprite-container" style="display: none;"></div>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
 
-    fetch('/icons/sprite.svg')
+    fetch('/icons/sprite.svg?v=4')
       .then(r => r.text())
       .then(svg => {
         document.getElementById('sprite-container').innerHTML = svg;
@@ -254,65 +290,111 @@
     const isTpoOrDirector = role === 'TPO' || role === 'DIRECTOR' || role === 'ADMIN';
 
     let currentDrive = null;
+    let masterDriveMeta = null;
     let driveStages = [];
 
     async function loadDriveDossier() {
+      const loaderEl = document.getElementById('drive-loader');
+      const contentEl = document.getElementById('drive-content');
       try {
         const driveData = await api.get(`/drives/${driveId}`);
         currentDrive = driveData?.data || driveData;
 
-        // Fetch Stages
+        // Fetch Institute Master metadata (eligibility cutoffs, location, branches)
         try {
-          const stagesRes = await api.get(`/drives/${driveId}/stages`);
+          const masterId = currentDrive?.instituteDriveId || currentDrive?.id || driveId;
+          const mRes = await api.get(`/institute/api/drives/${masterId}`);
+          masterDriveMeta = mRes?.data || mRes;
+        } catch {
+          masterDriveMeta = null;
+        }
+
+        // Fetch Stages using actual placement drive ID
+        const actualDriveId = currentDrive?.id || driveId;
+        try {
+          const stagesRes = await api.get(`/drives/${actualDriveId}/stages`);
           driveStages = Array.isArray(stagesRes) ? stagesRes : (stagesRes?.data || []);
         } catch {
           driveStages = [];
         }
 
-        renderDriveHeader(currentDrive);
+        renderDriveHeader(currentDrive, masterDriveMeta);
         renderStagesTimeline(driveStages);
+        await renderApplicationDesk(currentDrive, masterDriveMeta);
 
         if (isTpoOrDirector) {
           document.getElementById('candidates-pipeline-section').style.display = 'block';
           document.getElementById('stages-admin-controls').classList.remove('d-none');
-          document.getElementById('manage-stages-link').href = `/placement/pages/3-stages/stage-management.html?driveId=${driveId}`;
-          document.getElementById('view-all-apps-link').href = `/placement/pages/2-applications/application-board.html?driveId=${driveId}`;
+          document.getElementById('manage-stages-link').href = `/placement/pages/3-stages/stage-management.html?driveId=${actualDriveId}`;
+          document.getElementById('view-all-apps-link').href = `/placement/pages/2-applications/application-board.html?driveId=${actualDriveId}`;
           loadCandidatesPipeline();
         }
 
-        document.getElementById('drive-loader').classList.add('d-none');
-        document.getElementById('drive-content').classList.remove('d-none');
+        if (loaderEl) {
+          loaderEl.classList.add('d-none');
+          loaderEl.style.display = 'none';
+        }
+        if (contentEl) {
+          contentEl.classList.remove('d-none');
+        }
       } catch (err) {
-        document.getElementById('drive-loader').innerHTML = `
-          <div class="text-danger p-6">${ui.escapeHtml(err.message || 'Drive not found')}</div>
-        `;
+        if (loaderEl) {
+          loaderEl.classList.remove('d-none');
+          loaderEl.style.display = 'block';
+          loaderEl.innerHTML = `
+            <div class="card p-6 text-center" style="max-width: 520px; margin: 0 auto;">
+              <h3 class="text-lg fw-semibold text-danger mb-2">Unable to Retrieve Drive Dossier</h3>
+              <p class="text-sm text-muted mb-4">${ui.escapeHtml(err.message || 'Drive record could not be loaded.')}</p>
+              <div class="d-flex justify-center gap-2">
+                <a href="/placement/pages/1-drives/drive-list.html" class="btn btn-outline btn-sm">All Placement Drives</a>
+                <a href="/institute/pages/2-company-drives/drive-list.html" class="btn btn-primary btn-sm">Back to Master Drives</a>
+              </div>
+            </div>
+          `;
+        }
       }
     }
 
-    function renderDriveHeader(d) {
-      const companyName = d.company?.name || d.companyName || d.title || 'Recruitment Partner';
+    function renderDriveHeader(d, meta) {
+      const companyName = d.company?.name || d.companyName || meta?.companyName || d.title || 'Recruitment Partner';
       const initial = companyName.charAt(0).toUpperCase();
 
       document.getElementById('breadcrumb-company').textContent = companyName;
       document.getElementById('company-initial-badge').textContent = initial;
       document.getElementById('company-name-heading').textContent = companyName;
-      document.getElementById('job-role-subheading').textContent = d.jobRoles || d.title || 'Graduate Trainee';
-      document.getElementById('drive-location').textContent = d.location || 'Bengaluru / Hyderabad (On-Campus)';
-      document.getElementById('drive-package-display').textContent = d.packageDetails || (d.packageLpa ? `${d.packageLpa} LPA` : 'Competitive CTC');
-      document.getElementById('drive-status-text').textContent = d.status || 'ONGOING';
-      document.getElementById('drive-date-display').textContent = d.driveDate ? new Date(d.driveDate).toLocaleDateString() : 'Active Hiring Cycle';
-      document.getElementById('drive-description-text').textContent = d.description || 'Full-time graduate recruitment program.';
+      document.getElementById('job-role-subheading').textContent = d.jobRoles || meta?.roles || d.title || 'Graduate Trainee';
+      document.getElementById('drive-location').textContent = meta?.location || d.location || 'Bengaluru / Hyderabad (On-Campus)';
+      document.getElementById('drive-package-display').textContent = d.packageDetails || (meta?.packageMax ? `CTC: ${meta.packageMin || 0} - ${meta.packageMax} LPA` : 'Competitive CTC');
+      const statusText = d.status || meta?.status || 'ONGOING';
+      document.getElementById('drive-status-text').textContent = statusText;
+      const badgeEl = document.getElementById('drive-status-badge');
+      if (badgeEl) {
+        badgeEl.className = `status-chip ${statusText === 'COMPLETED' ? 'status-neutral' : (statusText === 'UPCOMING' ? 'status-upcoming' : 'status-placed')}`;
+      }
+      document.getElementById('drive-industry-tag').textContent = d.company?.industry || 'Enterprise Technology';
+      document.getElementById('drive-date-display').textContent = d.driveDate ? new Date(d.driveDate).toLocaleDateString() : (meta?.driveDate ? new Date(meta.driveDate).toLocaleDateString() : 'Active Hiring Cycle');
+      document.getElementById('drive-description-text').textContent = d.description || meta?.description || 'Full-time graduate recruitment program.';
+
+      // Real eligibility parameters
+      const rawBranches = meta?.eligibleBranches;
+      const branchLabel = Array.isArray(rawBranches)
+        ? rawBranches.join(', ')
+        : (rawBranches || 'CSE, IT, ECE');
+      document.getElementById('drive-branches-tag').textContent = branchLabel;
+      document.getElementById('drive-cgpa-tag').textContent = `${Number(meta?.eligibilityCgpa ?? 7.0).toFixed(1)}+ CGPA`;
+      const maxBack = meta?.maxBacklogs ?? 0;
+      document.getElementById('drive-backlogs-tag').textContent = `${maxBack} Active`;
 
       // Actions slot
       const actionsSlot = document.getElementById('drive-action-buttons');
       if (isTpoOrDirector) {
         actionsSlot.innerHTML = `
           <button type="button" class="btn btn-outline btn-sm" id="btn-open-edit-drive">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#pencil"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#pencil-simple"></use></svg>
             <span>Edit Specification</span>
           </button>
           <button type="button" class="btn btn-outline btn-sm text-danger" id="btn-delete-drive">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#trash"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#trash"></use></svg>
             <span>Delete</span>
           </button>
           <a href="/placement/pages/2-applications/application-board.html?driveId=${d.id}" class="btn btn-primary btn-sm">
@@ -338,32 +420,348 @@
             ui.showToast(err.message || 'Delete failed', 'danger');
           }
         });
-      } else if (role === 'STUDENT') {
+      } else {
         actionsSlot.innerHTML = `
-          <button type="button" class="btn btn-primary" id="btn-student-apply">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#check-circle"></use></svg>
-            <span>1-Click Express Apply</span>
-          </button>
+          <a href="#drive-application-desk" class="btn btn-primary" id="btn-student-apply">
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#check-circle"></use></svg>
+            <span>Apply for This Drive</span>
+          </a>
+        `;
+      }
+    }
+
+    async function renderApplicationDesk(drive, meta) {
+      const deskBody = document.getElementById('drive-application-desk-body');
+      const badgeEl = document.getElementById('apply-desk-badge');
+      const companyName = drive.company?.name || drive.companyName || meta?.companyName || drive.title || 'Company';
+
+      if (role === 'STUDENT') {
+        let student = null;
+        let myApps = [];
+        let resumes = [];
+        try { student = await api.get('/institute/api/students/me'); } catch { }
+        try {
+          const appsRes = await api.get(`/applications/my?rollNo=${encodeURIComponent(user?.rollNo || '')}&email=${encodeURIComponent(user?.email || '')}`);
+          myApps = Array.isArray(appsRes) ? appsRes : (appsRes?.data || []);
+        } catch { }
+        try {
+          const rRes = await api.get('/institute/api/resumes/my');
+          resumes = Array.isArray(rRes) ? rRes : (rRes?.data || []);
+        } catch { }
+
+        const existingApp = myApps.find(a => Number(a.drive?.id || a.driveId) === Number(drive.id));
+        if (existingApp) {
+          badgeEl.className = 'status-chip status-placed';
+          badgeEl.textContent = `Applied • ${existingApp.status || 'APPLIED'}`;
+          deskBody.innerHTML = `
+            <div class="surface-tone p-4 rounded-3 d-flex flex-wrap justify-between align-center gap-3">
+              <div>
+                <div class="text-sm fw-semibold text-ink mb-1">Your application to ${ui.escapeHtml(companyName)} is active</div>
+                <div class="text-xs text-muted">
+                  Roll No: <strong class="font-mono text-ink">${ui.escapeHtml(existingApp.rollNo)}</strong>
+                  &bull; Stage: <strong>${ui.escapeHtml(existingApp.currentStage?.stageName || 'Stage 1')}</strong>
+                  &bull; Resume: <strong>${ui.escapeHtml(existingApp.resumeTitle || 'Profile Resume')}</strong>
+                </div>
+              </div>
+              <a href="/placement/pages/2-applications/my-applications.html" class="btn btn-primary btn-sm">
+                <span>View Application &amp; Hall Ticket &rarr;</span>
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        const minCgpa = Number(meta?.eligibilityCgpa ?? 7.0);
+        const maxBack = Number(meta?.maxBacklogs ?? 0);
+        const allowed = Array.isArray(meta?.eligibleBranches)
+          ? meta.eligibleBranches
+          : String(meta?.eligibleBranches || 'CSE,IT,ECE,EEE').split(',').map(s => s.trim());
+
+        let eligibleOk = true;
+        const reasons = [];
+        if (student) {
+          if (Number(student.cgpa || 0) < minCgpa) {
+            eligibleOk = false;
+            reasons.push(`CGPA ${Number(student.cgpa || 0).toFixed(2)} below ${minCgpa.toFixed(1)} cutoff`);
+          }
+          if (Number(student.backlogs || 0) > maxBack) {
+            eligibleOk = false;
+            reasons.push(`${student.backlogs} backlogs (max ${maxBack})`);
+          }
+          if (student.branch && !allowed.includes(student.branch)) {
+            eligibleOk = false;
+            reasons.push(`Branch ${student.branch} not in eligible list`);
+          }
+        }
+
+        badgeEl.className = `status-chip ${eligibleOk ? 'status-placed' : 'status-warning'}`;
+        badgeEl.textContent = eligibleOk ? 'Eligible to Apply' : 'Eligibility Review Required';
+
+        const defaultRes = resumes.find(r => r.isPrimary) || resumes[0];
+        deskBody.innerHTML = `
+          <form id="inline-student-apply-form" class="d-flex flex-column gap-4">
+            <div class="surface-tone p-3 rounded-3 d-flex flex-wrap justify-between align-center gap-2 text-xs">
+              <div>
+                <span class="text-muted">Candidate Profile:</span>
+                <strong class="text-ink">${ui.escapeHtml(student?.name || user?.name || 'Student')}</strong>
+                (<span class="font-mono text-placement">${ui.escapeHtml(student?.rollNo || user?.rollNo || 'Verified')}</span>)
+              </div>
+              <div class="text-muted">
+                ${student ? `CGPA: <strong class="text-ink">${Number(student.cgpa || 0).toFixed(2)}</strong> &bull; Branch: <strong class="text-ink">${ui.escapeHtml(student.branch)}</strong> &bull; Backlogs: <strong class="text-ink">${student.backlogs || 0}</strong>` : 'Authenticated Student Account'}
+              </div>
+            </div>
+            ${!eligibleOk ? `<div class="text-xs text-danger fw-semibold">Eligibility notice: ${ui.escapeHtml(reasons.join(' | '))}</div>` : ''}
+
+            <div>
+              <label class="form-label text-xs fw-bold uppercase text-muted mb-2 d-block">Select Verified Resume for ${ui.escapeHtml(companyName)}</label>
+              ${resumes.length > 0 ? `
+                <div class="d-flex flex-column gap-2">
+                  ${resumes.map((r, i) => `
+                    <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--surface-3); border-radius: 10px; cursor: pointer; background: var(--surface-2);">
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="radio" name="inlineResumeId" value="${r.id}" ${defaultRes && defaultRes.id === r.id ? 'checked' : (i === 0 && !defaultRes ? 'checked' : '')} style="accent-color: var(--placement);">
+                        <div>
+                          <div class="text-sm fw-semibold text-ink">${ui.escapeHtml(r.title || ('Resume v' + r.version))} ${r.isPrimary ? '<span class="chip chip-success" style="font-size: 9px;">Primary</span>' : ''}</div>
+                          <div class="text-xs text-muted">${ui.escapeHtml(r.targetRole || 'General')} &bull; v${r.version || 1} &bull; ${ui.escapeHtml(r.status || 'APPROVED')}</div>
+                        </div>
+                      </div>
+                      <strong class="text-xs text-placement tabular-nums">${r.atsScore ?? 0}/100 ATS</strong>
+                    </label>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="surface-tone p-3 rounded-3 text-xs text-muted">
+                  No uploaded resume found yet &mdash; submitting will attach your academic dossier. You can also <a href="/institute/pages/6-resume-ats/resume-upload.html" style="color: var(--placement); font-weight: 600;">upload a resume first</a>.
+                </div>
+              `}
+            </div>
+
+            <div class="d-flex justify-between align-center flex-wrap gap-3">
+              <a href="/institute/pages/6-resume-ats/ats-report.html" class="text-xs fw-semibold" style="color: var(--placement);">Check ATS Score First &rarr;</a>
+              <button type="submit" class="btn btn-primary" id="btn-submit-student-drive-app">
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#check-circle"></use></svg>
+                <span>Confirm &amp; Submit Application</span>
+              </button>
+            </div>
+          </form>
         `;
 
-        document.getElementById('btn-student-apply')?.addEventListener('click', async () => {
+        document.getElementById('inline-student-apply-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btn-submit-student-drive-app');
+          const picked = document.querySelector('input[name="inlineResumeId"]:checked');
+          const resumeId = picked ? Number(picked.value) : null;
+
+          btn.disabled = true;
+          btn.textContent = 'Submitting Application...';
           try {
-            const user = auth.getUser();
-            const payload = {
-              rollNo: user?.rollNo || '',
-              name: user?.name || '',
-              email: user?.email || ''
-            };
-            await api.post(`/drives/${d.id}/apply`, payload);
-            ui.showToast('Application successfully submitted to database! Hall ticket generated.', 'success');
-            setTimeout(() => {
-              window.location.href = '/placement/pages/2-applications/my-applications.html';
-            }, 1200);
+            await api.post(`/drives/${drive.id}/apply`, {
+              rollNo: student?.rollNo || user?.rollNo || '',
+              name: student?.name || user?.name || '',
+              email: student?.email || user?.email || '',
+              resumeId
+            });
+            ui.showToast('Application submitted! Hall ticket generated in My Applications.', 'success');
+            await renderApplicationDesk(drive, meta);
           } catch (err) {
-            ui.showToast(err.message || 'Application submitted or already in process.', 'info');
+            ui.showToast(err.message || 'Could not submit application.', 'danger');
+            btn.disabled = false;
+            btn.textContent = 'Confirm & Submit Application';
           }
         });
+        return;
       }
+
+      // Staff / Director / TPO / Admin view: allow enrolling or nominating an eligible candidate cleanly
+      if (isTpoOrDirector) {
+        badgeEl.className = 'status-chip status-info';
+        badgeEl.textContent = 'Staff Nomination & Apply Form';
+
+        let students = [];
+        try {
+          const sRes = await api.get('/institute/api/students', { size: 100 });
+          students = sRes?.content || sRes?.data?.content || (Array.isArray(sRes) ? sRes : []);
+        } catch { }
+
+        deskBody.innerHTML = `
+          <form id="staff-enroll-apply-form" class="form-grid g-3">
+            <div class="form-col-6">
+              <label class="form-label text-xs fw-semibold">Select Student Candidate *</label>
+              <select id="staff-apply-student" class="form-select" required>
+                <option value="">Choose candidate to apply...</option>
+                ${students.map(s => `<option value="${s.id}" data-roll="${ui.escapeHtml(s.rollNo)}" data-name="${ui.escapeHtml(s.name)}" data-email="${ui.escapeHtml(s.email || '')}">${ui.escapeHtml(s.rollNo)} &mdash; ${ui.escapeHtml(s.name)} (${ui.escapeHtml(s.branch || 'CSE')}, ${Number(s.cgpa || 0).toFixed(2)} CGPA)</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-col-6">
+              <label class="form-label text-xs fw-semibold">Candidate Resume Version</label>
+              <select id="staff-apply-resume" class="form-select">
+                <option value="">Auto-attach Primary / Approved Resume</option>
+              </select>
+            </div>
+            <div class="form-col-12 d-flex justify-between align-center flex-wrap gap-2 mt-1">
+              <span class="text-xs text-muted">Role view: <strong>${ui.escapeHtml(role)}</strong> &mdash; Submit directly into ${ui.escapeHtml(companyName)}'s active applicant pipeline.</span>
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-staff-enroll-submit">
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#check-circle"></use></svg>
+                <span>Submit Application for Candidate</span>
+              </button>
+            </div>
+          </form>
+        `;
+
+        const studentSel = document.getElementById('staff-apply-student');
+        const resumeSel = document.getElementById('staff-apply-resume');
+        studentSel?.addEventListener('change', async () => {
+          const sid = studentSel.value;
+          resumeSel.innerHTML = '<option value="">Auto-attach Primary / Approved Resume</option>';
+          if (!sid) return;
+          try {
+            const rRes = await api.get(`/institute/api/resumes/student/${sid}`);
+            const rList = Array.isArray(rRes) ? rRes : (rRes?.data || []);
+            rList.forEach(r => {
+              const opt = document.createElement('option');
+              opt.value = r.id;
+              opt.textContent = `${r.title || 'Resume v' + (r.version || 1)} (${r.atsScore ?? 0}/100 ATS)`;
+              if (r.isPrimary) opt.selected = true;
+              resumeSel.appendChild(opt);
+            });
+          } catch { }
+        });
+
+        document.getElementById('staff-enroll-apply-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const opt = studentSel.options[studentSel.selectedIndex];
+          if (!opt || !opt.value) {
+            ui.showToast('Please select a candidate first.', 'warning');
+            return;
+          }
+          const btn = document.getElementById('btn-staff-enroll-submit');
+          btn.disabled = true;
+          try {
+            await api.post(`/drives/${drive.id}/apply`, {
+              rollNo: opt.dataset.roll,
+              name: opt.dataset.name,
+              email: opt.dataset.email,
+              resumeId: resumeSel.value ? Number(resumeSel.value) : null
+            });
+            ui.showToast(`Application submitted for ${opt.dataset.name} (${opt.dataset.roll})!`, 'success');
+            loadCandidatesPipeline();
+          } catch (err) {
+            ui.showToast(err.message || 'Candidate may already be enrolled.', 'info');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      } else {
+        badgeEl.className = 'status-chip status-neutral';
+        badgeEl.textContent = 'Observer View';
+        deskBody.innerHTML = `
+          <div class="surface-tone p-3 rounded-3 text-xs text-muted">
+            Signed in as <strong>${ui.escapeHtml(role)}</strong>. Switch to a Student, TPO, Director, or Admin role from the topbar to submit drive applications.
+          </div>
+        `;
+      }
+    }
+
+    async function openApplyModal(drive, companyName) {
+      let existing = document.getElementById('applyResumeDialog');
+      if (!existing) {
+        existing = document.createElement('dialog');
+        existing.id = 'applyResumeDialog';
+        existing.className = 'custom-dialog';
+        document.body.appendChild(existing);
+      }
+
+      let resumes = [];
+      try {
+        const res = await fetch('/institute/api/resumes/my', {
+          headers: { Authorization: `Bearer ${auth.getToken()}` }
+        });
+        if (res.ok) {
+          const json = await res.json();
+          resumes = Array.isArray(json?.data) ? json.data : [];
+        }
+      } catch { }
+
+      const defaultRes = resumes.find(r => r.isPrimary) || resumes[0];
+      existing.innerHTML = `
+        <div class="dialog-card" style="max-width: 540px;">
+          <div class="dialog-header p-4 border-bottom d-flex justify-between align-center">
+            <div>
+              <h3 class="text-base fw-bold mb-0 text-ink">Apply to ${ui.escapeHtml(companyName)}</h3>
+              <div class="text-xs text-muted">${ui.escapeHtml(drive.jobRoles || drive.title || '')}</div>
+            </div>
+            <button type="button" class="btn-icon" id="btn-close-apply-modal" aria-label="Close">
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=4#x"></use></svg>
+            </button>
+          </div>
+          <div class="dialog-body p-5">
+            <div class="text-xs fw-bold uppercase text-muted mb-2">Choose which resume to submit for this company:</div>
+            ${resumes.length > 0 ? `
+              <div id="apply-resumes-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto;">
+                ${resumes.map((r, i) => `
+                  <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--surface-3); border-radius: 10px; cursor: pointer; background: var(--surface-2);">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <input type="radio" name="selectedResumeId" value="${r.id}" ${defaultRes && defaultRes.id === r.id ? 'checked' : (i === 0 && !defaultRes ? 'checked' : '')} style="accent-color: var(--placement);">
+                      <div>
+                        <div class="text-sm fw-semibold text-ink">${ui.escapeHtml(r.title || ('Resume v' + r.version))} ${r.isPrimary ? '<span class="chip chip-success" style="font-size: 9px;">Primary</span>' : ''}</div>
+                        <div class="text-xs text-muted">${ui.escapeHtml(r.targetRole || 'General')} &bull; v${r.version || 1} &bull; ${ui.escapeHtml(r.status || 'PENDING')}</div>
+                      </div>
+                    </div>
+                    <strong class="text-xs text-placement tabular-nums">${r.atsScore ?? 0}/100 ATS</strong>
+                  </label>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="surface-tone p-4 rounded-3 text-xs text-muted">
+                No uploaded resumes found on your profile yet. You can still submit your student profile directly, or <a href="/institute/pages/1-students/student-profile.html" style="color: var(--placement); font-weight: 600;">upload a resume first</a>.
+              </div>
+            `}
+          </div>
+          <div class="dialog-footer p-4 border-top d-flex justify-between align-center gap-2 surface-ground">
+            <a href="/institute/pages/1-students/student-profile.html" class="text-xs fw-semibold" style="color: var(--placement);">Manage My Resumes &rarr;</a>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-apply-modal">Cancel</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-apply-modal">Confirm &amp; Apply</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      existing.showModal();
+      const closeDlg = () => existing.close();
+      existing.querySelector('#btn-close-apply-modal')?.addEventListener('click', closeDlg);
+      existing.querySelector('#btn-cancel-apply-modal')?.addEventListener('click', closeDlg);
+      existing.querySelector('#btn-confirm-apply-modal')?.addEventListener('click', async () => {
+        const selectedInput = existing.querySelector('input[name="selectedResumeId"]:checked');
+        const resumeId = selectedInput ? Number(selectedInput.value) : null;
+        const chosenObj = resumes.find(r => r.id === resumeId);
+        const resLabel = chosenObj ? (chosenObj.title || ('Resume v' + chosenObj.version)) : 'default profile';
+
+        closeDlg();
+        const confirmed = await ui.confirm(
+          'Confirm Drive Application',
+          `Are you sure you want to submit your application to ${companyName} using "${resLabel}"?`,
+          { confirmText: 'Yes, Submit Application', danger: false }
+        );
+        if (!confirmed) return;
+
+        try {
+          const user = auth.getUser();
+          const payload = {
+            rollNo: user?.rollNo || '',
+            name: user?.name || '',
+            email: user?.email || '',
+            resumeId
+          };
+          await api.post(`/drives/${drive.id}/apply`, payload);
+          ui.showToast('Application submitted successfully! Hall ticket generated.', 'success');
+          setTimeout(() => {
+            window.location.href = '/placement/pages/2-applications/my-applications.html';
+          }, 1000);
+        } catch (err) {
+          ui.showToast(err.message || 'Application submitted or already in process.', 'info');
+        }
+      });
     }
 
     function renderStagesTimeline(stages) {
@@ -391,7 +789,7 @@
             <h4 class="text-sm fw-semibold text-ink mb-0">${ui.escapeHtml(st.stageName)}</h4>
             <div class="text-xs text-ink-2">${ui.escapeHtml(st.instructions || 'Standard assessment proctoring and evaluation guidelines apply.')}</div>
             <div class="text-xs text-muted d-flex align-center gap-2 mt-1">
-              <svg class="icon icon-xs"><use href="/icons/sprite.svg#map-pin"></use></svg>
+              <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#map-pin"></use></svg>
               <span>${ui.escapeHtml(st.venueOrLink || 'Placement Examination Hall / Online')}</span>
             </div>
           </div>
@@ -402,8 +800,9 @@
     async function loadCandidatesPipeline() {
       const tbody = document.getElementById('drive-candidates-tbody');
       try {
-        const appsRes = await api.get(`/drives/${driveId}/applications`);
-        const apps = Array.isArray(appsRes) ? appsRes : (appsRes?.data || []);
+        const targetId = currentDrive?.id || driveId;
+        const appsRes = await api.get(`/drives/${targetId}/applications`, { size: 50 });
+        const apps = appsRes?.content || appsRes?.data?.content || (Array.isArray(appsRes?.data) ? appsRes.data : (Array.isArray(appsRes) ? appsRes : []));
 
         if (apps.length === 0) {
           tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted p-4">No registered candidates for this drive yet.</td></tr>`;
@@ -463,4 +862,5 @@
     loadDriveDossier();
   </script>
 </body>
+
 </html>

@@ -24,6 +24,70 @@
   background-color: var(--accent);
 }
 
+.brand-emblem {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px;
+  max-width: 30px;
+  max-height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #FFFFFF;
+  border: 1px solid rgba(184, 137, 43, 0.35);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.brand-lockup-horizontal {
+  height: 34px !important;
+  max-height: 34px !important;
+  width: auto !important;
+  max-width: 132px !important;
+  border-radius: 7px;
+  object-fit: contain;
+  background: #FFFFFF;
+  padding: 2px 5px;
+  border: 1px solid rgba(184, 137, 43, 0.25);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.brand-lockup-stacked {
+  width: 80px !important;
+  height: 80px !important;
+  max-width: 80px;
+  max-height: 80px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid rgba(184, 137, 43, 0.28);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+html:not([data-theme="dark"]) .brand-img-dark { display: none !important; }
+html[data-theme="dark"] .brand-img-light,
+html[data-bs-theme="dark"] .brand-img-light { display: none !important; }
+html[data-theme="dark"] .brand-img-dark,
+html[data-bs-theme="dark"] .brand-img-dark { display: inline-block !important; }
+
+@media (max-width: 640px) {
+  .brand-lockup-horizontal {
+    height: 28px !important;
+    max-height: 28px !important;
+    max-width: 105px !important;
+    padding: 2px 4px;
+  }
+  .brand-emblem {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px;
+    max-width: 26px;
+    max-height: 26px;
+  }
+}
+
 /* ==========================================================================
    DESKTOP APP RAIL (LEFT NAVIGATION)
    ========================================================================== */

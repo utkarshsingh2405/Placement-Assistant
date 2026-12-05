@@ -49,6 +49,13 @@ public class QuestionService {
             Drive drive = driveRepository.findById(request.getDriveId())
                     .orElseThrow(() -> new NotFoundException("Drive", request.getDriveId()));
             question.setDrive(drive);
+            if ((question.getCompanyName() == null || question.getCompanyName().isBlank()) && drive.getCompany() != null) {
+                question.setCompanyName(drive.getCompany().getName());
+            }
+        }
+        if (question.getTitle() == null || question.getTitle().isBlank()) {
+            String raw = question.getQuestion() != null ? question.getQuestion().trim() : "Technical Question";
+            question.setTitle(raw.length() > 80 ? raw.substring(0, 77) + "..." : raw);
         }
         question.setTagsList(request.getTags());
 
@@ -67,6 +74,9 @@ public class QuestionService {
             Drive drive = driveRepository.findById(request.getDriveId())
                     .orElseThrow(() -> new NotFoundException("Drive", request.getDriveId()));
             question.setDrive(drive);
+            if ((question.getCompanyName() == null || question.getCompanyName().isBlank()) && drive.getCompany() != null) {
+                question.setCompanyName(drive.getCompany().getName());
+            }
         }
         if (request.getTags() != null) {
             question.setTagsList(request.getTags());
@@ -87,21 +97,74 @@ public class QuestionService {
     public PageResponse<QuestionResponse> listQuestions(
             String search,
             Long driveId,
+            String company,
+            Integer askedYear,
             String role,
             String roundType,
             QuestionDifficulty difficulty,
             Pageable pageable) {
 
         Specification<Question> spec = SpecificationBuilder.<Question>create()
-                .withSearch(search, "question", "answer", "role", "tags")
+                .withSearch(search, "title", "question", "answer", "role", "tags", "companyName")
                 .withEqual("drive.id", driveId)
-                .withEqualIgnoreCase("role", role)
+                .withEqual("askedYear", askedYear)
                 .withEqualIgnoreCase("roundType", roundType)
                 .withEqual("difficulty", difficulty)
                 .build();
 
+        if (company != null && !company.isBlank()) {
+            String pattern = "%" + company.trim().toLowerCase() + "%";
+            Specification<Question> companySpec = (root, query, cb) -> {
+                var driveJoin = root.join("drive", jakarta.persistence.criteria.JoinType.LEFT);
+                var compJoin = driveJoin.join("company", jakarta.persistence.criteria.JoinType.LEFT);
+                return cb.or(
+                        cb.like(cb.lower(cb.coalesce(root.get("companyName"), "")), pattern),
+                        cb.like(cb.lower(cb.coalesce(compJoin.get("name"), "")), pattern)
+                );
+            };
+            spec = spec.and(companySpec);
+        }
+
+        if (role != null && !role.isBlank()) {
+            String rolePattern = "%" + role.trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(cb.coalesce(root.get("role"), "")), rolePattern),
+                    cb.like(cb.lower(cb.coalesce(root.get("tags"), "")), rolePattern)
+            ));
+        }
+
         Page<Question> page = questionRepository.findAll(spec, pageable);
         return PageResponse.from(page.map(mapper::toResponse));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> getFilterMetadata() {
+        List<Question> all = questionRepository.findAll();
+        java.util.Map<String, Long> companyCounts = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        java.util.Map<Integer, Long> yearCounts = new java.util.TreeMap<>(java.util.Collections.reverseOrder());
+
+        for (Question q : all) {
+            String cName = mapper.resolveCompanyName(q);
+            if (cName != null && !cName.isBlank()) {
+                companyCounts.merge(cName.trim(), 1L, Long::sum);
+            }
+            if (q.getAskedYear() != null) {
+                yearCounts.merge(q.getAskedYear(), 1L, Long::sum);
+            }
+        }
+
+        List<java.util.Map<String, Object>> companies = companyCounts.entrySet().stream()
+                .map(e -> java.util.Map.<String, Object>of("name", e.getKey(), "count", e.getValue()))
+                .toList();
+        List<java.util.Map<String, Object>> years = yearCounts.entrySet().stream()
+                .map(e -> java.util.Map.<String, Object>of("year", e.getKey(), "count", e.getValue()))
+                .toList();
+
+        return java.util.Map.of(
+                "companies", companies,
+                "years", years,
+                "totalCount", all.size()
+        );
     }
 
     @Transactional(readOnly = true)

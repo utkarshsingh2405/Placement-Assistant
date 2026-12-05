@@ -19,11 +19,19 @@ public class ResumeMapper {
     }
 
     public ResumeResponse toResponse(Resume resume, AtsBreakdownDto breakdown) {
+        String title = (resume.getTitle() != null && !resume.getTitle().isBlank())
+                ? resume.getTitle()
+                : ("Resume v" + (resume.getVersion() != null ? resume.getVersion() : 1));
         return new ResumeResponse(
                 resume.getId(),
                 resume.getStudent().getId(),
                 resume.getStudent().getRollNo(),
                 resume.getStudent().getName(),
+                title,
+                resume.getTargetRole(),
+                resume.getSkillsText(),
+                resume.getExtractedText(),
+                Boolean.TRUE.equals(resume.getIsPrimary()),
                 resume.getFileUrl(),
                 resume.getVersion(),
                 resume.getStatus(),

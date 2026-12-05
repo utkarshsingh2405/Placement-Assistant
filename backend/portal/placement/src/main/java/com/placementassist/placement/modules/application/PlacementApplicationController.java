@@ -44,15 +44,24 @@ public class PlacementApplicationController {
     @PostMapping("/drives/{driveId}/apply")
     public ResponseEntity<ApiResponse<PlacementApplicationEntity>> apply(
             @PathVariable Long driveId,
-            @RequestBody(required = false) Map<String, String> body,
+            @RequestBody(required = false) Map<String, Object> body,
             @RequestHeader(value = "X-User-RollNo", required = false) String rollNoHeader,
             @RequestHeader(value = "X-User-Email", required = false) String emailHeader,
             Principal principal) {
 
-        String rollNo = (body != null && body.containsKey("rollNo")) ? body.get("rollNo") : rollNoHeader;
-        String name = (body != null && body.containsKey("name")) ? body.get("name") : null;
-        String email = (body != null && body.containsKey("email")) ? body.get("email") : emailHeader;
+        String rollNo = (body != null && body.get("rollNo") != null) ? body.get("rollNo").toString() : rollNoHeader;
+        String name = (body != null && body.get("name") != null) ? body.get("name").toString() : null;
+        String email = (body != null && body.get("email") != null) ? body.get("email").toString() : emailHeader;
+        Long resumeId = null;
+        if (body != null && body.get("resumeId") != null && !body.get("resumeId").toString().isBlank()) {
+            try {
+                resumeId = Long.valueOf(body.get("resumeId").toString());
+            } catch (NumberFormatException ignored) {}
+        }
 
+        if ((email == null || email.isBlank()) && principal != null && principal.getName().contains("@")) {
+            email = principal.getName();
+        }
         if (rollNo == null || rollNo.isBlank()) {
             if (principal != null && principal.getName().contains("@")) {
                 rollNo = principal.getName().split("@")[0].toUpperCase();
@@ -61,7 +70,7 @@ public class PlacementApplicationController {
             }
         }
 
-        PlacementApplicationEntity app = applicationService.apply(driveId, rollNo, name, email);
+        PlacementApplicationEntity app = applicationService.apply(driveId, rollNo, name, email, resumeId);
         return ResponseEntity.ok(ApiResponse.ok("Application submitted successfully", app));
     }
 

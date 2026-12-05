@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -18,33 +19,27 @@ public class PlacementFeedbackController {
     }
 
     @GetMapping("/drives/{driveId}/feedback")
-    public ResponseEntity<ApiResponse<List<PlacementFeedback>>> getDriveFeedback(@PathVariable Long driveId) {
+    public ResponseEntity<ApiResponse<List<PlacementFeedbackResponse>>> getDriveFeedback(@PathVariable Long driveId) {
         return ResponseEntity.ok(ApiResponse.ok(feedbackService.getFeedbackForDrive(driveId)));
     }
 
     @PostMapping({"/feedback", "/drives/{driveId}/feedback"})
-    public ResponseEntity<ApiResponse<PlacementFeedback>> submitFeedback(
+    public ResponseEntity<ApiResponse<PlacementFeedbackResponse>> submitFeedback(
             @PathVariable(required = false) Long driveId,
-            @RequestBody PlacementFeedback feedback,
+            @RequestBody Map<String, Object> body,
             @RequestHeader(value = "X-User-RollNo", required = false) String rollNoHeader,
             Principal principal) {
 
-        if (driveId != null) {
-            feedback.setDriveId(driveId);
-        } else if (feedback.getDriveId() == null) {
-            feedback.setDriveId(1L);
+        if (driveId != null && !body.containsKey("driveId")) {
+            body.put("driveId", driveId);
         }
-
-        if (feedback.getRollNo() == null || feedback.getRollNo().isBlank()) {
-            feedback.setRollNo(rollNoHeader != null ? rollNoHeader : (principal != null ? principal.getName().split("@")[0].toUpperCase() : "21CS001"));
-        }
-
-        PlacementFeedback saved = feedbackService.submitFeedback(feedback);
+        String actorEmail = principal != null ? principal.getName() : null;
+        PlacementFeedbackResponse saved = feedbackService.submitFeedback(body, rollNoHeader, actorEmail);
         return ResponseEntity.ok(ApiResponse.ok("Feedback submitted", saved));
     }
 
     @GetMapping({"/feedback", "/feedback/my", "/feedback/recent"})
-    public ResponseEntity<ApiResponse<List<PlacementFeedback>>> getRecentFeedback() {
+    public ResponseEntity<ApiResponse<List<PlacementFeedbackResponse>>> getRecentFeedback() {
         return ResponseEntity.ok(ApiResponse.ok(feedbackService.getRecentFeedback()));
     }
 }

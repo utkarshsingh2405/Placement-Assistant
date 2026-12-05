@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
-  <title>Security & Profile — Placement Assistance Gateway</title>
+  <title>Security & Profile — Placement Secretariat Portal</title>
+  <link rel="icon" type="image/jpeg" href="/assets/brand/logo-emblem-gold.jpg">
   
   <!-- Design System CSS -->
     <script>
@@ -18,7 +19,7 @@
   <link rel="stylesheet" href="/css/04-components.css">
   <link rel="stylesheet" href="/css/05-patterns.css">
   <link rel="stylesheet" href="/css/06-motion.css">
-  <link rel="stylesheet" href="/css/07-domains.css">
+  <link rel="stylesheet" href="/css/07-domains.css?v=2">
 </head>
 <body class="theme-ground">
   <!-- Paper Grain Overlay -->
@@ -28,11 +29,11 @@
   <header class="app-topbar" style="background: var(--surface); border-bottom: 1px solid var(--surface-3);">
     <div class="d-flex align-center gap-3">
       <a href="/choose-domain.html" class="btn btn-sm btn-outline">
-        <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-left"/></svg>
+        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-left"/></svg>
         <span>Gateway</span>
       </a>
       <div class="brand-wordmark">
-        <span class="brand-dot" style="background: var(--portal);"></span>
+        <img src="/assets/brand/logo-emblem-gold.jpg" alt="Placement Secretariat" width="30" height="30" class="brand-emblem" style="width:30px;height:30px;max-width:30px;max-height:30px;object-fit:cover;border-radius:8px;background:#fff;">
         <span>Passport Console</span>
       </div>
     </div>
@@ -43,11 +44,11 @@
       </a>
       <button class="btn btn-sm btn-outline theme-toggle-btn" id="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
         <span id="theme-icon" class="theme-icon" style="display: flex; align-items: center; justify-content: center;">
-          <svg class="icon icon-xs"><use href="/icons/sprite.svg#moon"/></svg>
+          <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#moon"/></svg>
         </span>
       </button>
       <button class="btn btn-sm btn-outline" id="logout-btn" style="border-color: var(--danger); color: var(--danger);">
-        <svg class="icon icon-xs"><use href="/icons/sprite.svg#sign-out"/></svg>
+        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#sign-out"/></svg>
         <span>Sign Out</span>
       </button>
     </div>
@@ -103,7 +104,7 @@
       <div class="bento-span-8 double-bezel">
         <div class="double-bezel-inner">
           <div class="d-flex align-center gap-2 mb-4 pb-3" style="border-bottom: 1px solid var(--surface-3);">
-            <svg class="icon icon-sm" style="color: var(--accent);"><use href="/icons/sprite.svg#gear"/></svg>
+            <svg class="icon icon-sm" style="color: var(--accent);"><use href="/icons/sprite.svg?v=3#gear"/></svg>
             <h3 class="font-semibold text-ink mb-0" style="font-size: 1.15rem;">Update Password</h3>
           </div>
 
@@ -127,7 +128,7 @@
 
             <div class="d-flex justify-end gap-3">
               <button type="submit" class="btn btn-primary btn-sm" id="pwd-submit-btn">
-                <svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg>
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg>
                 <span>Save New Credentials</span>
               </button>
             </div>
@@ -151,7 +152,7 @@
   <script type="module">
     import auth from '/js/core/auth.js';
     import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import ui from '/js/core/ui.js?v=3';
     import theme from '/js/core/theme.js';
 
     if (!auth.requireAuth()) {
@@ -215,11 +216,11 @@
         ui.showToast('Password updated successfully!', 'success');
         document.getElementById('change-password-form').reset();
         btn.disabled = false;
-        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save New Credentials</span>`;
+        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save New Credentials</span>`;
       } catch (err) {
         ui.showToast(err.message || 'Failed to update password', 'danger');
         btn.disabled = false;
-        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#check"/></svg><span>Save New Credentials</span>`;
+        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check"/></svg><span>Save New Credentials</span>`;
       }
     });
   </script>

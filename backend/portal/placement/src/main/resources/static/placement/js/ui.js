@@ -1,2 +1,2 @@
-import ui from './core/ui.js';
+import ui from './core/ui.js?v=4';
 export default ui;

@@ -16,6 +16,8 @@ import java.util.List;
 public class UpdateQuestionRequest {
 
     private Long driveId;
+    private String companyName;
+    private String title;
     private String role;
     private String roundType;
     private QuestionDifficulty difficulty;

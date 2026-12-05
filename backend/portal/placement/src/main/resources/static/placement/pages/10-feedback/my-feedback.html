@@ -75,10 +75,30 @@
             <p class="page-subtitle">Learn from recent campus interview rounds, coding evaluations, and system design challenges.</p>
           </div>
           <button class="btn btn-primary btn-sm" id="btn-open-feedback-modal">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
             <span>Share Your Experience</span>
           </button>
         </header>
+
+        <!-- Filter Bar -->
+        <div class="double-bezel mb-5">
+          <div class="double-bezel-inner" style="padding: var(--space-4);">
+            <div class="form-grid g-3 align-center">
+              <div class="form-col-8">
+                <input type="text" id="fb-search-filter" class="form-control" placeholder="Search by company (Google, Microsoft, Amazon...), student name, roll no, or topic...">
+              </div>
+              <div class="form-col-4">
+                <select id="fb-diff-filter" class="form-select">
+                  <option value="">All Difficulty Levels</option>
+                  <option value="EASY">Easy</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HARD">Hard</option>
+                  <option value="VERY_HARD">Very Hard</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- Feedback Container (Double Bezel) -->
         <div class="double-bezel">
@@ -101,7 +121,7 @@
       <div class="dialog-header">
         <div class="d-flex align-center gap-2">
           <div class="avatar avatar-sm avatar-placement">
-            <svg class="icon icon-xs"><use href="/icons/sprite.svg#chat-circle-dots"></use></svg>
+            <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#chat-circle-dots"></use></svg>
           </div>
           <div>
             <h3 class="font-display font-semibold mb-0" style="font-size: 1.15rem;">Share Interview Experience</h3>
@@ -109,13 +129,20 @@
           </div>
         </div>
         <button type="button" class="btn-icon" id="btn-close-modal" aria-label="Close dialog">
-          <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+          <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#x"></use></svg>
         </button>
       </div>
 
       <form id="submit-feedback-form" novalidate>
         <div class="dialog-body">
           <div class="form-grid">
+            <div class="form-col-6 mb-3">
+              <label class="form-label" for="fb-drive">Campus Recruitment Drive</label>
+              <select id="fb-drive" name="driveId" class="form-select">
+                <option value="">Custom Company Below</option>
+              </select>
+            </div>
+
             <div class="form-col-6 mb-3">
               <label class="form-label" for="fb-company">Company Name <span style="color: var(--danger);">*</span></label>
               <input type="text" id="fb-company" name="companyName" class="input" required placeholder="e.g. Google India / Microsoft">
@@ -124,6 +151,16 @@
             <div class="form-col-6 mb-3">
               <label class="form-label" for="fb-role">Role Interviewed For <span style="color: var(--danger);">*</span></label>
               <input type="text" id="fb-role" name="roleTitle" class="input" required placeholder="e.g. Software Development Engineer">
+            </div>
+
+            <div class="form-col-3 mb-3">
+              <label class="form-label" for="fb-roll">Candidate Roll No</label>
+              <input type="text" id="fb-roll" name="rollNo" class="input font-mono" placeholder="e.g. 21CS001">
+            </div>
+
+            <div class="form-col-3 mb-3">
+              <label class="form-label" for="fb-rounds">Rounds Count</label>
+              <input type="number" id="fb-rounds" name="roundsCount" class="input font-mono" min="1" max="10" value="3">
             </div>
 
             <div class="form-col-6 mb-3">
@@ -164,7 +201,7 @@
         <div class="dialog-footer">
           <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-modal">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-review">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
             <span>Submit Review</span>
           </button>
         </div>
@@ -173,73 +210,134 @@
   </dialog>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import ui from '/js/core/ui.js';
-    import api from '/js/core/api.js';
+    import auth from '/js/core/auth.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
+    import api from '/js/core/api.js?v=4';
 
     if (!auth.requireAuth()) {}
 
     ui.initLayout('feedback');
 
+    const user = auth.getUser();
     const modal = document.getElementById('submitFeedbackModal');
     const openBtn = document.getElementById('btn-open-feedback-modal');
     const closeBtn = document.getElementById('btn-close-modal');
     const cancelBtn = document.getElementById('btn-cancel-modal');
+    const driveSelect = document.getElementById('fb-drive');
 
-    openBtn?.addEventListener('click', () => {
-      document.getElementById('submit-feedback-form').reset();
-      modal.showModal();
-    });
+    let allReviews = [];
 
-    const closeModal = () => modal.close();
+    function openShareModal() {
+      const form = document.getElementById('submit-feedback-form');
+      form.reset();
+      if (driveSelect.options.length > 1) {
+        driveSelect.selectedIndex = 1;
+        const opt = driveSelect.selectedOptions[0];
+        if (opt?.dataset?.company) document.getElementById('fb-company').value = opt.dataset.company;
+        if (opt?.dataset?.role) document.getElementById('fb-role').value = opt.dataset.role;
+      }
+      if (user?.rollNo) document.getElementById('fb-roll').value = user.rollNo;
+      if (modal.showModal) modal.showModal();
+      else modal.setAttribute('open', 'true');
+    }
+
+    openBtn?.addEventListener('click', openShareModal);
+
+    const closeModal = () => (modal.close ? modal.close() : modal.removeAttribute('open'));
     closeBtn?.addEventListener('click', closeModal);
     cancelBtn?.addEventListener('click', closeModal);
+
+    async function loadDrivesDropdown() {
+      try {
+        const res = await api.get('/api/drives/all');
+        const list = Array.isArray(res) ? res : (res?.data || []);
+        driveSelect.innerHTML = '<option value="">Custom Company Below</option>';
+        list.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = String(d.id);
+          const comp = d.company?.name || d.companyName || 'Campus Partner';
+          const role = d.jobRoles || d.title || 'Software Engineer';
+          opt.textContent = `${comp} — ${d.title || role}`;
+          opt.dataset.company = comp;
+          opt.dataset.role = role;
+          driveSelect.appendChild(opt);
+        });
+      } catch {}
+    }
+
+    driveSelect?.addEventListener('change', () => {
+      const opt = driveSelect.selectedOptions[0];
+      if (opt?.dataset?.company) document.getElementById('fb-company').value = opt.dataset.company;
+      if (opt?.dataset?.role) document.getElementById('fb-role').value = opt.dataset.role;
+    });
 
     async function loadFeedbackReviews() {
       const container = document.getElementById('feedback-reviews-container');
       try {
-        const res = await api.get('/feedback/my');
-        const reviews = Array.isArray(res) ? res : (res?.data || []);
-        renderReviews(reviews);
+        const res = await api.get('/api/feedback/my');
+        allReviews = Array.isArray(res) ? res : (res?.data || []);
+        renderReviews();
       } catch (err) {
         container.innerHTML = `<div class="p-8 text-center" style="color: var(--danger);">Failed to load interview feedback.</div>`;
       }
     }
 
-    function renderReviews(reviews) {
+    function renderReviews() {
       const container = document.getElementById('feedback-reviews-container');
+      const q = (document.getElementById('fb-search-filter')?.value || '').trim().toLowerCase();
+      const diffFilter = document.getElementById('fb-diff-filter')?.value || '';
+
+      const reviews = allReviews.filter(r => {
+        if (diffFilter && r.difficulty !== diffFilter) return false;
+        if (q) {
+          const blob = `${r.companyName || ''} ${r.roleTitle || ''} ${r.studentName || ''} ${r.rollNo || ''} ${r.roundSummary || r.experienceReview || ''} ${r.advice || r.tips || ''}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
       if (reviews.length === 0) {
         container.innerHTML = `
           <div class="d-flex flex-column align-center justify-center p-12 text-center" style="background: var(--surface); border: 1px dashed var(--surface-3); border-radius: var(--radius-inner);">
-            <div style="font-size: 2.5rem; margin-bottom: var(--space-2);">⭐</div>
-            <h3 class="font-display font-semibold mb-1">No interview experiences shared yet</h3>
-            <p class="text-sm text-muted mb-4" style="max-width: 420px;">Help fellow candidates by sharing your interview process, technical questions asked, and key takeaways.</p>
+            <h3 class="font-display font-semibold mb-1">No matching interview experiences</h3>
+            <p class="text-sm text-muted mb-4" style="max-width: 420px;">Adjust your filters or share your recent campus interview journey to help fellow students prepare.</p>
             <button class="btn btn-primary btn-sm" id="btn-empty-write">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
-              <span>Write First Review</span>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
+              <span>Share Interview Experience</span>
             </button>
           </div>
         `;
-        document.getElementById('btn-empty-write')?.addEventListener('click', () => {
-          document.getElementById('submit-feedback-form').reset();
-          modal.showModal();
-        });
+        document.getElementById('btn-empty-write')?.addEventListener('click', openShareModal);
         return;
       }
 
       container.innerHTML = reviews.map(r => {
-        const rating = r.rating || 4;
-        const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        const rating = Number(r.rating || 4);
+        const stars = '★'.repeat(rating) + '☆'.repeat(Math.max(0, 5 - rating));
         const difficulty = r.difficulty || 'MEDIUM';
         const diffChip = difficulty === 'HARD' || difficulty === 'VERY_HARD' ? 'chip-danger' : (difficulty === 'EASY' ? 'chip-success' : 'chip-warning');
+        const studentLabel = r.studentName
+          ? `${ui.escapeHtml(r.studentName)} (${ui.escapeHtml(r.rollNo || '')})`
+          : (r.rollNo ? ui.escapeHtml(r.rollNo) : 'Verified Candidate');
+        const initials = (r.studentName || r.rollNo || 'S').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        const summaryText = r.roundSummary || r.experienceReview || 'Comprehensive technical and behavioral evaluation.';
+        const adviceText = r.advice || r.tips || '';
 
         return `
           <div class="review-card">
-            <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+            <div class="d-flex justify-between align-center flex-wrap gap-3 mb-3">
               <div>
-                <h3 class="font-semibold text-ink mb-1" style="font-size: 1.15rem;">${ui.escapeHtml(r.companyName || 'Campus Partner')}</h3>
-                <div class="text-xs text-muted">
-                  ${ui.escapeHtml(r.roleTitle || 'Software Engineer')} • ${r.createdAt ? new Date(r.createdAt).toLocaleDateString() : 'Recent'}
+                <div class="d-flex align-center gap-2 flex-wrap mb-1">
+                  <span class="chip" style="background: rgba(14,107,92,0.12); color: var(--placement); font-weight: 700;">
+                    ${ui.escapeHtml(r.companyName || 'Campus Partner')}
+                  </span>
+                  <span class="chip chip-neutral text-xs">${r.roundsCount || 3} Rounds</span>
+                  <span class="text-xs text-muted">${r.createdAt ? new Date(r.createdAt).toLocaleDateString() : 'Season 2026'}</span>
+                </div>
+                <h3 class="font-semibold text-ink mb-1" style="font-size: 1.1rem;">${ui.escapeHtml(r.roleTitle || 'Software Engineer')}</h3>
+                <div class="d-flex align-center gap-2 text-xs text-muted">
+                  <span class="avatar avatar-sm avatar-placement" style="width: 22px; height: 22px; font-size: 10px;">${initials}</span>
+                  <span>Submitted by <strong class="text-ink">${studentLabel}</strong>${r.branch ? ` &bull; ${ui.escapeHtml(r.branch)}` : ''}</span>
                 </div>
               </div>
               <div class="d-flex align-center gap-3">
@@ -249,14 +347,14 @@
             </div>
 
             <div class="mb-3">
-              <div class="text-xs uppercase font-semibold text-muted mb-1">Rounds Summary:</div>
-              <p class="text-sm text-ink mb-0" style="line-height: 1.6;">${ui.escapeHtml(r.roundSummary || 'Comprehensive technical and behavioral evaluation.')}</p>
+              <div class="text-xs uppercase font-semibold text-muted mb-1">Interview Rounds &amp; Questions Log:</div>
+              <p class="text-sm text-ink mb-0" style="line-height: 1.6;">${ui.escapeHtml(summaryText)}</p>
             </div>
 
-            ${r.advice ? `
+            ${adviceText ? `
               <div style="background: var(--surface-2); border-left: 3px solid var(--placement); border-radius: 4px; padding: var(--space-3) var(--space-4); margin-top: var(--space-3);">
-                <div class="text-xs font-semibold" style="color: var(--placement); margin-bottom: 2px;">Candidate Advice:</div>
-                <div class="text-xs text-ink" style="line-height: 1.5;">${ui.escapeHtml(r.advice)}</div>
+                <div class="text-xs font-semibold" style="color: var(--placement); margin-bottom: 2px;">Candidate Advice &amp; Prep Focus:</div>
+                <div class="text-xs text-ink" style="line-height: 1.5;">${ui.escapeHtml(adviceText)}</div>
               </div>
             ` : ''}
           </div>
@@ -264,16 +362,27 @@
       }).join('');
     }
 
+    document.getElementById('fb-search-filter')?.addEventListener('input', renderReviews);
+    document.getElementById('fb-diff-filter')?.addEventListener('change', renderReviews);
+
     document.getElementById('submit-feedback-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.target;
+      if (!form.reportValidity()) return;
+
+      const summaryVal = form.roundSummary.value.trim();
       const data = {
+        driveId: form.driveId.value ? Number(form.driveId.value) : null,
         companyName: form.companyName.value.trim(),
         roleTitle: form.roleTitle.value.trim(),
+        rollNo: form.rollNo.value.trim().toUpperCase(),
+        roundsCount: form.roundsCount.value ? parseInt(form.roundsCount.value, 10) : 3,
         difficulty: form.difficulty.value,
-        rating: parseInt(form.rating.value, 10),
-        roundSummary: form.roundSummary.value.trim(),
-        advice: form.advice.value.trim()
+        rating: parseInt(form.rating.value, 10) || 5,
+        roundSummary: summaryVal,
+        experienceReview: summaryVal,
+        advice: form.advice.value.trim(),
+        tips: form.advice.value.trim()
       };
 
       const btn = document.getElementById('btn-submit-review');
@@ -281,20 +390,20 @@
       btn.textContent = 'Submitting...';
 
       try {
-        await api.post('/feedback', data);
-        ui.showToast('Interview experience published! Thank you for contributing.', 'success');
-        modal.close();
+        await api.post('/api/feedback', data);
+        ui.toast('Interview experience published! Thank you for contributing.', 'success');
+        closeModal();
         form.reset();
-        btn.disabled = false;
-        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg><span>Submit Review</span>`;
-        loadFeedbackReviews();
+        await loadFeedbackReviews();
       } catch (err) {
-        ui.showToast(err.message || 'Failed to submit feedback', 'danger');
+        ui.toast(err.message || 'Failed to submit feedback', 'danger');
+      } finally {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg><span>Submit Review</span>`;
+        btn.innerHTML = `<svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg><span>Submit Review</span>`;
       }
     });
 
+    loadDrivesDropdown();
     loadFeedbackReviews();
   </script>
 </body>

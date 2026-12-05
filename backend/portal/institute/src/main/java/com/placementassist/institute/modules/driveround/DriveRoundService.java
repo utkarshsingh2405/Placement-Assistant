@@ -45,20 +45,96 @@ public class DriveRoundService {
     }
 
     @Transactional(readOnly = true)
+    public List<DriveRoundResponse> getAllRounds(Long driveId, Boolean activeOnly, String search) {
+        List<DriveRound> rounds = driveId != null
+                ? driveRoundRepository.findByDriveIdOrderByOrderNoAsc(driveId)
+                : driveRoundRepository.findAllWithDriveAndCompanyOrderByDriveAndOrder();
+
+        String q = search != null ? search.trim().toLowerCase() : "";
+        List<DriveRound> filtered = rounds.stream()
+                .filter(r -> {
+                    if (Boolean.TRUE.equals(activeOnly) && r.getDrive() != null && r.getDrive().getStatus() != null) {
+                        String ds = r.getDrive().getStatus().name();
+                        if (!"ACTIVE".equals(ds) && !"UPCOMING".equals(ds)) {
+                            return false;
+                        }
+                    }
+                    if (!q.isEmpty()) {
+                        String title = r.getDrive() != null && r.getDrive().getTitle() != null ? r.getDrive().getTitle().toLowerCase() : "";
+                        String comp = (r.getDrive() != null && r.getDrive().getCompany() != null && r.getDrive().getCompany().getName() != null)
+                                ? r.getDrive().getCompany().getName().toLowerCase() : "";
+                        String rt = r.getRoundType() != null ? r.getRoundType().name().toLowerCase().replace('_', ' ') : "";
+                        String ven = r.getVenue() != null ? r.getVenue().toLowerCase() : "";
+                        return title.contains(q) || comp.contains(q) || rt.contains(q) || ven.contains(q);
+                    }
+                    return true;
+                })
+                .toList();
+
+        return enrichRoundResponses(filtered);
+    }
+
+    @Transactional(readOnly = true)
     public List<DriveRoundResponse> getRoundsForDrive(Long driveId) {
         if (!driveRepository.existsById(driveId)) {
             throw new NotFoundException("Drive", driveId);
         }
-        return driveRoundRepository.findByDriveIdOrderByOrderNoAsc(driveId).stream()
-                .map(mapper::toRoundResponse)
-                .toList();
+        return enrichRoundResponses(driveRoundRepository.findByDriveIdOrderByOrderNoAsc(driveId));
     }
 
     @Transactional(readOnly = true)
     public DriveRoundResponse getRound(Long roundId) {
         DriveRound round = driveRoundRepository.findById(roundId)
                 .orElseThrow(() -> new NotFoundException("DriveRound", roundId));
-        return mapper.toRoundResponse(round);
+        return enrichRoundResponses(List.of(round)).get(0);
+    }
+
+    private List<DriveRoundResponse> enrichRoundResponses(List<DriveRound> rounds) {
+        if (rounds.isEmpty()) return List.of();
+
+        List<Long> ids = rounds.stream().map(DriveRound::getId).toList();
+        java.util.Map<Long, long[]> statsMap = new java.util.HashMap<>();
+        for (Object[] row : roundResultRepository.countResultStatsByRoundIds(ids)) {
+            Long rid = ((Number) row[0]).longValue();
+            RoundResultStatus st = (RoundResultStatus) row[1];
+            long cnt = ((Number) row[2]).longValue();
+            long[] arr = statsMap.computeIfAbsent(rid, k -> new long[3]); // [passed, failed, pending]
+            if (st == RoundResultStatus.PASSED || st == RoundResultStatus.QUALIFIED) {
+                arr[0] += cnt;
+            } else if (st == RoundResultStatus.FAILED || st == RoundResultStatus.ABSENT) {
+                arr[1] += cnt;
+            } else {
+                arr[2] += cnt;
+            }
+        }
+
+        List<DriveRoundResponse> out = new ArrayList<>(rounds.size());
+        for (DriveRound r : rounds) {
+            DriveRoundResponse dto = mapper.toRoundResponse(r);
+            if (r.getDrive() != null) {
+                if (r.getDrive().getCompany() != null) {
+                    dto.setCompanyName(r.getDrive().getCompany().getName());
+                }
+                if (r.getDrive().getStatus() != null) {
+                    dto.setDriveStatus(r.getDrive().getStatus().name());
+                }
+            }
+            long[] st = statsMap.getOrDefault(r.getId(), new long[3]);
+            long total = st[0] + st[1] + st[2];
+            dto.setPassedCount(st[0]);
+            dto.setFailedCount(st[1]);
+            dto.setPendingCount(st[2]);
+            dto.setTotalEvaluated(total);
+            if ("COMPLETED".equals(dto.getDriveStatus()) || (total > 0 && st[2] == 0 && (st[0] > 0 || st[1] > 0))) {
+                dto.setStatus("COMPLETED");
+            } else if (total > 0) {
+                dto.setStatus("IN_PROGRESS");
+            } else {
+                dto.setStatus("SCHEDULED");
+            }
+            out.add(dto);
+        }
+        return out;
     }
 
     @Transactional
@@ -203,7 +279,8 @@ public class DriveRoundService {
         List<DriveFunnelResponse.FunnelStage> stages = new ArrayList<>();
 
         for (DriveRound r : rounds) {
-            long passed = roundResultRepository.countByRoundIdAndResult(r.getId(), RoundResultStatus.PASSED);
+            long passed = roundResultRepository.countByRoundIdAndResult(r.getId(), RoundResultStatus.PASSED)
+                    + roundResultRepository.countByRoundIdAndResult(r.getId(), RoundResultStatus.QUALIFIED);
             stages.add(DriveFunnelResponse.FunnelStage.builder()
                     .orderNo(r.getOrderNo())
                     .roundType(r.getRoundType())

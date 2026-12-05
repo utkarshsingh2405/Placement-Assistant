@@ -270,6 +270,29 @@ class ApiClient {
   delete(endpoint, options = {}) {
     return this.request(endpoint, { ...options, method: 'DELETE' });
   }
+
+  /**
+   * Multipart file upload helper for PDF/DOCX/TXT resumes and document endpoints.
+   * Accepts either a File/Blob or pre-built FormData plus optional extra form fields.
+   */
+  upload(endpoint, fileOrFormData, extraFields = {}, options = {}) {
+    const formData = fileOrFormData instanceof FormData ? fileOrFormData : new FormData();
+    if (!(fileOrFormData instanceof FormData) && fileOrFormData) {
+      formData.append('file', fileOrFormData);
+    }
+    if (extraFields && typeof extraFields === 'object') {
+      Object.entries(extraFields).forEach(([key, val]) => {
+        if (val !== undefined && val !== null && val !== '') {
+          formData.append(key, String(val));
+        }
+      });
+    }
+    return this.request(endpoint, {
+      ...options,
+      method: 'POST',
+      body: formData
+    });
+  }
 }
 
 const api = new ApiClient();

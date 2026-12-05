@@ -40,7 +40,7 @@
               <option value="">Select Recruitment Drive...</option>
             </select>
             <button type="button" class="btn btn-primary" id="btn-open-create-stage">
-              <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+              <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
               <span>Add Stage</span>
             </button>
           </div>
@@ -64,7 +64,7 @@
         <div class="dialog-header d-flex justify-between align-center p-4 border-bottom">
           <h3 class="text-lg fw-semibold text-ink mb-0" id="createStageModalLabel">Add Evaluation Stage</h3>
           <button type="button" class="btn-icon" id="btn-close-stage-modal" aria-label="Close dialog">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#x"></use></svg>
           </button>
         </div>
 
@@ -163,7 +163,7 @@
             <p class="text-sm text-muted mb-4">Add stages like Online Aptitude Test, Technical Interviews, and HR Discussions.</p>
             <div>
               <button class="btn btn-primary btn-sm" id="btn-add-first-stage">
-                <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+                <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
                 Add First Stage
               </button>
             </div>
@@ -190,7 +190,7 @@
         journeyHtml += `
           <li class="journey-station ${stateClass} d-flex flex-column align-center text-center flex-grow-1" ${ariaCurrent}>
             <div class="station-node d-flex align-center justify-center tabular-nums">
-              ${isPassed ? '<svg class="icon icon-xs"><use href="/icons/sprite.svg#check"></use></svg>' : (idx + 1)}
+              ${isPassed ? '<svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#check"></use></svg>' : (idx + 1)}
             </div>
             <span class="station-label text-xs mt-2 fw-semibold text-truncate" style="max-width: 120px;">
               ${ui.escapeHtml(s.roundName || `Stage ${idx + 1}`)}
@@ -235,19 +235,19 @@
               <div class="d-flex align-center gap-2 text-nowrap">
                 ${!isActive && !isCompleted ? `
                   <button class="btn btn-primary btn-sm btn-activate-stage" data-id="${stage.id}">
-                    <svg class="icon icon-sm"><use href="/icons/sprite.svg#play"></use></svg>
+                    <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#play"></use></svg>
                     Activate Stage
                   </button>
                 ` : ''}
                 ${isActive ? `
                   <button class="btn btn-outline btn-sm btn-complete-stage" data-id="${stage.id}">
-                    <svg class="icon icon-sm"><use href="/icons/sprite.svg#check-circle"></use></svg>
+                    <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#check-circle"></use></svg>
                     Complete Round
                   </button>
                 ` : ''}
                 <a href="/placement/pages/7-results/drive-results.html?stageId=${stage.id}" class="btn btn-secondary btn-sm">
                   View Results
-                  <svg class="icon icon-sm"><use href="/icons/sprite.svg#arrow-right"></use></svg>
+                  <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#arrow-right"></use></svg>
                 </a>
               </div>
             </div>

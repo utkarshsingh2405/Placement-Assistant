@@ -403,3 +403,29 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+@media (max-width: 640px) {
+  .ticket-body {
+    padding: var(--space-4);
+  }
+  .ticket-stamp {
+    position: static;
+    display: inline-block;
+    margin-bottom: var(--space-2);
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    transform: rotate(-3deg);
+  }
+  .ticket-stub {
+    padding: var(--space-4);
+  }
+  .flap-board {
+    padding: var(--space-3);
+    overflow-x: auto;
+  }
+  .flap-cell {
+    width: 19px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+}

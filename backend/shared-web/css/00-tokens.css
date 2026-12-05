@@ -84,6 +84,10 @@ html[data-theme="light"] {
   --danger-tint: #FEECEE;
   --info: #1E6F9F;
   --info-tint: #E8F4FA;
+  --status-success: var(--success);
+  --status-warning: var(--warning);
+  --status-danger: var(--danger);
+  --status-info: var(--info);
 
   /* Focus & Elevation */
   --focus-ring: 0 0 0 3px rgba(14, 107, 92, 0.35);
@@ -308,14 +312,16 @@ html[data-theme="light"] .textarea-field {
 html[data-theme="light"] .table th,
 html[data-theme="light"] .table-light th,
 html[data-theme="light"] .table thead th,
-html[data-theme="light"] .ledger-table th {
+html[data-theme="light"] .ledger-table th,
+html[data-theme="light"] .data-table th {
   background-color: #F1F5F9 !important;
-  color: #64748B !important;
+  color: #475569 !important;
   border-bottom-color: #E2E8F0 !important;
 }
 
 html[data-theme="light"] .table td,
-html[data-theme="light"] .ledger-table td {
+html[data-theme="light"] .ledger-table td,
+html[data-theme="light"] .data-table td {
   color: #0F172A !important;
   border-bottom-color: #F1F5F9 !important;
 }
@@ -429,14 +435,16 @@ html[data-theme="dark"] .table {
 html[data-theme="dark"] .table th,
 html[data-theme="dark"] .table-light th,
 html[data-theme="dark"] .table thead th,
-html[data-theme="dark"] .ledger-table th {
+html[data-theme="dark"] .ledger-table th,
+html[data-theme="dark"] .data-table th {
   background-color: #191A1E !important;
   color: #A0A6B2 !important;
   border-bottom-color: #2E323B !important;
 }
 
 html[data-theme="dark"] .table td,
-html[data-theme="dark"] .ledger-table td {
+html[data-theme="dark"] .ledger-table td,
+html[data-theme="dark"] .data-table td {
   color: #FFFFFF !important;
   border-bottom-color: #2E323B !important;
 }

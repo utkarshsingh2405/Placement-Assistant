@@ -91,6 +91,14 @@ public class IntegrationController {
         return ResponseEntity.ok(ApiResponse.ok(toStudentDto(s)));
     }
 
+    @GetMapping("/students/by-email")
+    @Operation(summary = "Get student profile for placement matching by email")
+    public ResponseEntity<ApiResponse<IntegrationStudentDto>> getStudentByEmail(@RequestParam String email) {
+        Student s = studentRepository.findByEmail(email.toLowerCase().trim())
+                .orElseThrow(() -> new NotFoundException("Student with email " + email + " not found"));
+        return ResponseEntity.ok(ApiResponse.ok(toStudentDto(s)));
+    }
+
     @PostMapping("/students/sync")
     @Operation(summary = "Create or synchronize registered student from Portal")
     public ResponseEntity<ApiResponse<IntegrationStudentDto>> syncRegisteredStudent(
@@ -188,23 +196,54 @@ public class IntegrationController {
     }
 
     @GetMapping("/students/{id}/resume")
-    @Operation(summary = "Get latest approved resume URL and verified ATS score for a student")
+    @Operation(summary = "Get primary or latest approved resume URL and verified ATS score for a student")
     public ResponseEntity<ApiResponse<IntegrationResumeDto>> getStudentApprovedResume(@PathVariable Long id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Student", id));
 
-        Resume resume = resumeRepository.findTopByStudentIdAndStatusOrderByVersionDesc(id, ResumeStatus.APPROVED)
-                .orElseThrow(() -> new NotFoundException("Approved resume for student", id));
+        Resume resume = resumeRepository.findTopByStudentIdAndIsPrimaryTrueOrderByVersionDesc(id)
+                .or(() -> resumeRepository.findTopByStudentIdAndStatusOrderByVersionDesc(id, ResumeStatus.APPROVED))
+                .or(() -> resumeRepository.findTopByStudentIdOrderByVersionDesc(id))
+                .orElseThrow(() -> new NotFoundException("Resume for student", id));
 
-        IntegrationResumeDto dto = new IntegrationResumeDto(
+        return ResponseEntity.ok(ApiResponse.ok(toResumeDto(student, resume)));
+    }
+
+    @GetMapping("/students/{id}/resumes")
+    @Operation(summary = "List all resumes belonging to a student for drive application selection")
+    public ResponseEntity<ApiResponse<List<IntegrationResumeDto>>> getStudentResumes(@PathVariable Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Student", id));
+        List<IntegrationResumeDto> list = resumeRepository.findByStudentIdOrderByIsPrimaryDescVersionDesc(id).stream()
+                .map(r -> toResumeDto(student, r))
+                .toList();
+        return ResponseEntity.ok(ApiResponse.ok(list));
+    }
+
+    @GetMapping("/resumes/{resumeId}")
+    @Operation(summary = "Get specific resume metadata by ID")
+    public ResponseEntity<ApiResponse<IntegrationResumeDto>> getResumeById(@PathVariable Long resumeId) {
+        Resume resume = resumeRepository.findById(resumeId)
+                .orElseThrow(() -> new NotFoundException("Resume", resumeId));
+        return ResponseEntity.ok(ApiResponse.ok(toResumeDto(resume.getStudent(), resume)));
+    }
+
+    private IntegrationResumeDto toResumeDto(Student student, Resume resume) {
+        String title = (resume.getTitle() != null && !resume.getTitle().isBlank())
+                ? resume.getTitle()
+                : ("Resume v" + (resume.getVersion() != null ? resume.getVersion() : 1));
+        return new IntegrationResumeDto(
+                resume.getId(),
                 student.getId(),
                 student.getRollNo(),
+                title,
+                resume.getTargetRole(),
                 resume.getFileUrl(),
                 resume.getAtsScore(),
                 resume.getStatus(),
-                resume.getVersion()
+                resume.getVersion(),
+                Boolean.TRUE.equals(resume.getIsPrimary())
         );
-        return ResponseEntity.ok(ApiResponse.ok(dto));
     }
 
     @GetMapping("/internships")

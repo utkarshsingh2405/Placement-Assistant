@@ -11,6 +11,13 @@ public interface DriveRoundMapper {
 
     @Mapping(target = "driveId", source = "drive.id")
     @Mapping(target = "driveTitle", source = "drive.title")
+    @Mapping(target = "companyName", source = "drive.company.name")
+    @Mapping(target = "driveStatus", source = "drive.status")
+    @Mapping(target = "totalEvaluated", ignore = true)
+    @Mapping(target = "passedCount", ignore = true)
+    @Mapping(target = "failedCount", ignore = true)
+    @Mapping(target = "pendingCount", ignore = true)
+    @Mapping(target = "status", ignore = true)
     DriveRoundResponse toRoundResponse(DriveRound round);
 
     @Mapping(target = "id", ignore = true)

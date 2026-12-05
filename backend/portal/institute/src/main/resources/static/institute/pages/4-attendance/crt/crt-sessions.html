@@ -68,6 +68,15 @@
       color: #FFF;
       border-color: var(--institute);
     }
+    .crt-filter-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr;
+      gap: var(--space-3);
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .crt-filter-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="theme-ground">
@@ -162,7 +171,7 @@
         <!-- Corrected, Fully Aligned Filters Bar (Tonal Double Bezel) -->
         <div class="double-bezel mb-6">
           <div class="double-bezel-inner" style="padding: var(--space-4);">
-            <div style="display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr; gap: var(--space-3); align-items: center;">
+            <div class="crt-filter-grid">
               <!-- Search box with properly aligned icon -->
               <div style="position: relative; display: flex; align-items: center;">
                 <svg width="16" height="16" style="position: absolute; left: 12px; color: var(--muted);"><use href="#ph-magnifying-glass"/></svg>
@@ -175,7 +184,7 @@
                   <option value="">All CRT Phases</option>
                   <option value="Phase 1">Phase 1: Aptitude &amp; Logic</option>
                   <option value="Phase 2">Phase 2: Verbal &amp; Soft-Skills</option>
-                  <option value="Phase 3" selected>Phase 3: Core DSA &amp; Domain</option>
+                  <option value="Phase 3">Phase 3: Core DSA &amp; Domain</option>
                   <option value="Phase 4">Phase 4: Mock Interviews</option>
                 </select>
               </div>
@@ -238,15 +247,65 @@
     </div>
   </div>
 
+  <dialog class="modal-dialog" id="scheduleCrtModal" style="max-width: 620px; width: 95vw; padding: 0; border: none; border-radius: var(--radius-card); background: var(--surface);">
+    <div style="background: var(--surface); border: 2px solid var(--surface-3); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-dialog);">
+      <div style="padding: var(--space-4) var(--space-6); background: var(--surface-2); border-bottom: 1px solid var(--surface-3); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0; color: var(--ink);">Schedule CRT Training Module</h3>
+          <div style="font-size: 11px; color: var(--muted);">Creates a new Placement Training module in database for roster marking</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-close-crt-modal" style="padding: 6px;">
+          <svg width="16" height="16"><use href="#ph-x"/></svg>
+        </button>
+      </div>
+      <form id="schedule-crt-form" style="padding: var(--space-5) var(--space-6);">
+        <div class="form-grid g-3">
+          <div class="form-col-6">
+            <label class="form-label text-xs" for="crt-title">Module Title *</label>
+            <input id="crt-title" type="text" class="input-field" required placeholder="e.g. Phase 3: Graphs & DP Marathon">
+          </div>
+          <div class="form-col-6">
+            <label class="form-label text-xs" for="crt-topic">Topic / Track *</label>
+            <input id="crt-topic" type="text" class="input-field" required placeholder="e.g. CSE/IT Core DSA">
+          </div>
+          <div class="form-col-6">
+            <label class="form-label text-xs" for="crt-trainer">Trainer / Mentor Name *</label>
+            <input id="crt-trainer" type="text" class="input-field" required placeholder="e.g. Er. Vikramaditya Sen">
+          </div>
+          <div class="form-col-6">
+            <label class="form-label text-xs" for="crt-venue">Room / Venue</label>
+            <input id="crt-venue" type="text" class="input-field" placeholder="e.g. Seminar Hall 2">
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="crt-date">Session Date *</label>
+            <input id="crt-date" type="date" class="input-field" required>
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="crt-start">Start Time *</label>
+            <input id="crt-start" type="time" class="input-field" required value="15:30">
+          </div>
+          <div class="form-col-4">
+            <label class="form-label text-xs" for="crt-end">End Time *</label>
+            <input id="crt-end" type="time" class="input-field" required value="17:30">
+          </div>
+        </div>
+        <div class="d-flex justify-end gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-cancel-crt-modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary" id="btn-save-crt-session">Save CRT Module</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <div id="sprite-container" style="display: none;"></div>
 
   <script type="module">
-    import auth from '/js/core/auth.js';
-    import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
     import StudentDossierService from '/js/student-dossier.js';
 
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
 
@@ -256,8 +315,8 @@
 
     ui.initLayout('attendance-crt');
 
-    // Multi-Phase CRT Modules Schedule
-    const crtModules = [
+    // Fallback + Live DB CRT Modules Schedule
+    const fallbackCrtModules = [
       {
         id: 1,
         phase: "Phase 3",
@@ -445,7 +504,7 @@
                 </td>
                 <td>
                   <span class="chip chip-success" style="font-size: 11px;">
-                    ${m.attendedCount} / ${m.enrolledCount} (${m.attendanceRate}%)
+                    ${m.enrolledCount > 0 ? `${m.attendedCount} / ${m.enrolledCount} (${m.attendanceRate}%)` : 'Scheduled • Open'}
                   </span>
                 </td>
                 <td style="text-align: right;">
@@ -597,7 +656,104 @@
       else renderStudentsView();
     });
 
-    renderSessionsView();
+    let crtModules = [];
+
+    function inferPhase(text) {
+      const t = (text || '').toLowerCase();
+      if (t.includes('phase 1') || t.includes('aptitude') || t.includes('quant')) return 'Phase 1';
+      if (t.includes('phase 2') || t.includes('verbal') || t.includes('comm')) return 'Phase 2';
+      if (t.includes('phase 4') || t.includes('mock') || t.includes('interview') || t.includes('hr')) return 'Phase 4';
+      return 'Phase 3';
+    }
+
+    function inferTrack(text) {
+      const t = (text || '').toLowerCase();
+      if (t.includes('ece') || t.includes('eee') || t.includes('embedded') || t.includes('vlsi')) return 'ECE/EEE';
+      if (t.includes('mech') || t.includes('civil') || t.includes('core')) return 'MECH/CIVIL';
+      return 'CSE/IT';
+    }
+
+    function mapDbCrtSession(s) {
+      const enrolled = Number(s.totalEnrolledStudents || 0);
+      const attended = Number(s.attendedCount || 0);
+      const rate = enrolled > 0 ? ((attended * 100) / enrolled).toFixed(1) : '100.0';
+      const phase = inferPhase(`${s.title || ''} ${s.topic || ''}`);
+      const track = inferTrack(`${s.title || ''} ${s.topic || ''}`);
+      return {
+        id: s.id,
+        phase,
+        phaseTitle: s.title || 'CRT Training Session',
+        track,
+        trackName: s.topic || `${track} Training Module`,
+        section: 'Section A',
+        batchNo: `CRT-${s.id}`,
+        roomNo: s.venue || 'Seminar Hall 2',
+        roomName: s.venue || 'Seminar Hall 2',
+        trainer: s.trainer || 'CRT Faculty Mentor',
+        timing: `${s.sessionDate || ''} &bull; ${s.startTime || '15:30'} &ndash; ${s.endTime || '17:30'}`,
+        enrolledCount: enrolled,
+        attendedCount: attended,
+        attendanceRate: rate
+      };
+    }
+
+    async function loadCrtSessions() {
+      try {
+        const res = await api.get('/api/crt/sessions');
+        const dbList = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
+        crtModules = dbList.length > 0 ? dbList.map(mapDbCrtSession) : [...fallbackCrtModules];
+      } catch {
+        crtModules = [...fallbackCrtModules];
+      }
+      renderSessionsView();
+    }
+
+    const crtModal = document.getElementById('scheduleCrtModal');
+    const canScheduleCrt = ['ADMIN', 'TPO', 'DIRECTOR'].includes(auth.getUser()?.role);
+    const newCrtBtn = document.getElementById('btn-new-session');
+    if (!canScheduleCrt && newCrtBtn) {
+      newCrtBtn.style.display = 'none';
+    }
+    newCrtBtn?.addEventListener('click', () => {
+      document.getElementById('schedule-crt-form').reset();
+      document.getElementById('crt-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('crt-start').value = '15:30';
+      document.getElementById('crt-end').value = '17:30';
+      crtModal.showModal();
+    });
+    document.getElementById('btn-close-crt-modal')?.addEventListener('click', () => crtModal.close());
+    document.getElementById('btn-cancel-crt-modal')?.addEventListener('click', () => crtModal.close());
+
+    document.getElementById('schedule-crt-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-crt-session');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const payload = {
+          title: document.getElementById('crt-title').value.trim(),
+          topic: document.getElementById('crt-topic').value.trim(),
+          trainer: document.getElementById('crt-trainer').value.trim(),
+          sessionDate: document.getElementById('crt-date').value,
+          startTime: document.getElementById('crt-start').value.slice(0, 5),
+          endTime: document.getElementById('crt-end').value.slice(0, 5),
+          venue: document.getElementById('crt-venue').value.trim() || 'Seminar Hall 2'
+        };
+        await api.post('/api/crt/sessions', payload);
+        ui.toast(`Scheduled CRT module "${payload.title}"!`, 'success');
+        crtModal.close();
+        phaseSelect.value = '';
+        trackSelect.value = '';
+        await loadCrtSessions();
+      } catch (err) {
+        ui.toast(err.message || 'Failed to schedule CRT module', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save CRT Module';
+      }
+    });
+
+    loadCrtSessions();
   </script>
 </body>
 </html>

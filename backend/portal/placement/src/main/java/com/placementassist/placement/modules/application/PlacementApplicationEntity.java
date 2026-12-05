@@ -46,6 +46,12 @@ public class PlacementApplicationEntity {
     @JoinColumn(name = "current_stage_id")
     private PlacementStage currentStage;
 
+    @Column(name = "resume_id")
+    private Long resumeId;
+
+    @Column(name = "resume_title")
+    private String resumeTitle;
+
     @Column(name = "resume_url")
     private String resumeUrl;
 

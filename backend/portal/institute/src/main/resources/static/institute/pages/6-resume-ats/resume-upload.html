@@ -59,7 +59,7 @@
         <div class="d-flex align-center justify-between gap-3 mb-4">
           <div class="d-flex align-center gap-2">
             <button type="button" class="btn btn-outline btn-sm" onclick="window.history.back()" style="display: inline-flex; align-items: center; gap: 0.375rem;">
-              <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-left"></use></svg>
+              <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-left"></use></svg>
               <span>Back</span>
             </button>
             <span class="text-xs text-muted">/ Institute / Resume Scorer & Upload</span>
@@ -90,14 +90,14 @@
                 <!-- Drag and drop zone -->
                 <div class="tactile-dropzone mb-6" id="dropzone" role="button" tabindex="0">
                   <div class="dropzone-symbol">
-                    <svg class="icon icon-md"><use href="/icons/sprite.svg#file-text"></use></svg>
+                    <svg class="icon icon-md"><use href="/icons/sprite.svg?v=3#file-text"></use></svg>
                   </div>
-                  <h3 class="text-base fw-bold text-ink mb-1">Click to browse or drop candidate PDF resume here</h3>
-                  <p class="text-xs text-muted mb-3">Accepts standard PDF documents up to 10MB</p>
+                  <h3 class="text-base fw-bold text-ink mb-1">Click to browse or drop candidate resume here</h3>
+                  <p class="text-xs text-muted mb-3">Accepts PDF, DOCX, or TXT documents up to 10MB</p>
                   
-                  <input type="file" id="file-input" class="d-none" accept=".pdf,application/pdf" style="display: none;">
+                  <input type="file" id="file-input" class="d-none" accept=".pdf,.docx,.txt,application/pdf" style="display: none;">
                   
-                  <button type="button" class="btn btn-secondary btn-sm px-4" onclick="document.getElementById('file-input').click()">
+                  <button type="button" id="btn-browse-file" class="btn btn-secondary btn-sm px-4">
                     Browse Local File
                   </button>
                   
@@ -105,10 +105,25 @@
                 </div>
 
                 <div class="form-grid g-4">
+                  <!-- Optional Student Assignment for Staff -->
+                  <div class="form-col-12" id="staff-student-col" style="display: none;">
+                    <label class="form-label" for="studentSelect">Attach Resume to Student Profile (Staff / Optional)</label>
+                    <select id="studentSelect" class="form-control">
+                      <option value="">Diagnostic Only — Do not save to a student record</option>
+                    </select>
+                  </div>
+
                   <!-- Target Role -->
                   <div class="form-col-6">
                     <label class="form-label" for="targetRole">Target Job Role *</label>
-                    <input type="text" id="targetRole" class="form-control" required placeholder="e.g. Software Development Engineer (SDE)">
+                    <select id="targetRole" class="form-control" required>
+                      <option value="SDE_FULLTIME">4th Year: SDE-1 / Software Engineer</option>
+                      <option value="CLOUD_ENGINEER">4th Year: Cloud &amp; DevOps Engineer</option>
+                      <option value="DATA_SCIENTIST">3rd/4th Year: Data Scientist / ML Engineer</option>
+                      <option value="FRONTEND_WEB">3rd/4th Year: Frontend / Full-Stack Developer</option>
+                      <option value="EMBEDDED_CORE">Core Track: Embedded / VLSI Firmware</option>
+                      <option value="INTERN_2ND_YEAR">2nd/3rd Year: Summer SWE Intern</option>
+                    </select>
                   </div>
 
                   <!-- Optional Target Company -->
@@ -129,7 +144,7 @@
                       Skip upload and inspect sample scorecard &rarr;
                     </a>
                     <button type="submit" class="btn btn-primary" id="btn-analyze">
-                      Upload & Run ATS Diagnostic &rarr;
+                      Upload &amp; Run ATS + Gemini Diagnostic &rarr;
                     </button>
                   </div>
                 </div>
@@ -142,19 +157,40 @@
   </div>
 
   <script type="module">
-    import auth from '/js/auth.js';
-    import api from '/js/api.js';
-    import ui from '/js/ui.js';
+    import auth from '/js/core/auth.js?v=4';
+    import api from '/js/core/api.js?v=4';
+    import ui from '/js/core/ui.js?v=4';
 
-    if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR', 'STUDENT', 'STAFF'])) {
+    if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR', 'STUDENT', 'STAFF', 'FACULTY'])) {
       // redirected
     } else {
       ui.initLayout('resume-ats');
 
+      const user = auth.getUser();
+      const isStaff = ['ADMIN', 'TPO', 'DIRECTOR', 'STAFF', 'FACULTY'].includes(user?.role);
+      const studentSelect = document.getElementById('studentSelect');
+      if (isStaff) {
+        document.getElementById('staff-student-col').style.display = 'block';
+        api.get('/api/students', { size: 100 }).then(res => {
+          const list = res?.content || res?.data?.content || (Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []));
+          if (Array.isArray(list)) {
+            studentSelect.innerHTML = '<option value="">Diagnostic Only — Do not save to a student record</option>' +
+              list.map(s => `<option value="${s.id}">${ui.escapeHtml(s.name)} (${ui.escapeHtml(s.rollNo || '')})</option>`).join('');
+          }
+        }).catch(() => {});
+      }
+
       let selectedFile = null;
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('file-input');
+      const browseBtn = document.getElementById('btn-browse-file');
       const fileInfo = document.getElementById('selected-file-info');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
 
       fileInput.addEventListener('change', (e) => {
         if (e.target.files.length > 0) {
@@ -180,8 +216,9 @@
       });
 
       function handleFile(file) {
-        if (!file.name.toLowerCase().endsWith('.pdf')) {
-          ui.showToast('Please upload a PDF document (.pdf)', 'warning');
+        const lower = file.name.toLowerCase();
+        if (!(lower.endsWith('.pdf') || lower.endsWith('.docx') || lower.endsWith('.txt') || lower.endsWith('.md'))) {
+          ui.toast('Please upload a .pdf, .docx, .txt, or .md resume document', 'warning');
           return;
         }
         selectedFile = file;
@@ -193,39 +230,50 @@
         e.preventDefault();
         const role = document.getElementById('targetRole').value.trim();
         if (!role) {
-          ui.showToast('Please specify target job role', 'warning');
+          ui.toast('Please specify target job role', 'warning');
           return;
         }
 
         if (!selectedFile) {
-          ui.showToast('Please select a PDF resume file to upload', 'warning');
+          ui.toast('Please select a resume file to upload', 'warning');
           return;
         }
 
         const btn = document.getElementById('btn-analyze');
         btn.disabled = true;
-        btn.textContent = 'Parsing & Scoring ATS...';
+        btn.textContent = 'Parsing & Running Gemini Diagnosis...';
 
         try {
+          const companyVal = document.getElementById('targetCompany').value.trim();
+          const titleVal = companyVal ? `${role} (${companyVal})` : role;
           const additional = {
+            title: titleVal,
             targetRole: role,
-            targetCompany: document.getElementById('targetCompany').value.trim(),
-            jobDescription: document.getElementById('jobDescription').value.trim()
+            jobDescription: document.getElementById('jobDescription').value.trim(),
+            useGemini: 'true'
           };
+          if (isStaff && studentSelect.value) {
+            additional.studentId = studentSelect.value;
+          }
 
-          const resume = await api.upload('/api/resumes/upload', selectedFile, additional);
-          ui.showToast('Resume analyzed successfully!');
+          const customKey = (localStorage.getItem('pa_gemini_api_key_v2') || '').trim();
+          const headers = customKey ? { 'X-Gemini-Api-Key': customKey } : {};
+          const res = await api.upload('/api/resumes/upload-diagnose', selectedFile, additional, { headers });
+          const payload = res?.data || res;
+          sessionStorage.setItem('pa_last_resume_diagnosis', JSON.stringify(payload));
+          const atsScore = payload?.savedResume?.atsScore ?? payload?.atsBreakdown?.totalScore ?? 0;
+          ui.toast(`Resume analyzed & diagnosed (${atsScore}/100)!`, 'success');
 
           setTimeout(() => {
-            window.location.href = `/institute/pages/6-resume-ats/ats-report.html?id=${resume.id}`;
-          }, 600);
-
+            const targetUrl = payload?.savedResume?.id
+              ? `/institute/pages/6-resume-ats/ats-report.html?id=${payload.savedResume.id}`
+              : `/institute/pages/6-resume-ats/ats-report.html?mode=standalone`;
+            window.location.href = targetUrl;
+          }, 400);
         } catch (err) {
-          console.warn('Backend upload fell back to demo mode:', err);
-          ui.showToast('Demo Analysis Complete: Opening ATS Scorecard!');
-          setTimeout(() => {
-            window.location.href = '/institute/pages/6-resume-ats/ats-report.html?id=demo';
-          }, 600);
+          ui.toast(err.message || 'Resume upload & parsing failed', 'danger');
+          btn.disabled = false;
+          btn.textContent = 'Upload & Run ATS + Gemini Diagnostic →';
         }
       });
     }

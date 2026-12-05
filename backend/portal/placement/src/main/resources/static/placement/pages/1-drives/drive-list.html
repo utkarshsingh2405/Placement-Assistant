@@ -47,7 +47,7 @@
               <div class="form-col-5">
                 <label for="drive-search-input" class="form-label">Search Season Directory</label>
                 <div class="input-icon-wrap">
-                  <svg class="icon input-icon"><use href="/icons/sprite.svg#magnifying-glass"></use></svg>
+                  <svg class="icon input-icon"><use href="/icons/sprite.svg?v=3#magnifying-glass"></use></svg>
                   <input type="text" id="drive-search-input" class="form-control" placeholder="Search by company or job role...">
                 </div>
               </div>
@@ -85,7 +85,7 @@
         <div class="dialog-header d-flex justify-between align-center p-4 border-bottom">
           <h3 class="text-lg fw-semibold text-ink mb-0" id="createDriveModalLabel">Launch New Placement Drive</h3>
           <button type="button" class="btn-icon" id="btn-close-drive-modal" aria-label="Close dialog">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#x"></use></svg>
           </button>
         </div>
 
@@ -138,9 +138,9 @@
   </dialog>
 
   <script type="module">
-    import auth from '/js/auth.js';
-    import ui from '/js/ui.js';
-    import api from '/js/api.js';
+    import auth from '/js/auth.js?v=4';
+    import ui from '/js/ui.js?v=4';
+    import api from '/js/api.js?v=4';
 
     if (!auth.requireAuth(['ADMIN', 'TPO', 'DIRECTOR', 'STUDENT', 'STAFF', 'COMPANY'])) {
       // redirected
@@ -155,7 +155,7 @@
       if (isTpoOrDirector) {
         document.getElementById('tpo-actions-container').innerHTML = `
           <button type="button" class="btn btn-primary" id="btn-open-create-drive">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#plus"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#plus"></use></svg>
             <span>Post New Drive</span>
           </button>
         `;
@@ -226,10 +226,10 @@
         grid.innerHTML = filtered.map(d => {
           const companyName = d.company?.name || d.companyName || 'Recruiting Partner';
           const initial = companyName.charAt(0).toUpperCase();
-          const ctc = d.packageLpa ? `${d.packageLpa} LPA` : (d.salaryRange || 'Competitive CTC');
+          const ctc = d.packageDetails || (d.packageLpa ? `CTC: ${d.packageLpa} LPA` : (d.salaryRange || 'Competitive CTC'));
           const isOngoing = d.status === 'ONGOING' || d.status === 'ACTIVE';
           const statusClass = isOngoing ? 'status-placed' : (d.status === 'UPCOMING' ? 'status-warning' : 'status-neutral');
-          const stagesCount = d.stages ? d.stages.length : 6;
+          const stagesCount = d.stages ? d.stages.length : 4;
 
           return `
             <article class="bezel-outer poster-card">
@@ -277,12 +277,12 @@
                     <a href="/placement/pages/1-drives/drive-detail.html?id=${d.id}" class="btn-pill-nested" title="View Drive Specification">
                       <span>View</span>
                       <span class="btn-nested-circle">
-                        <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                       </span>
                     </a>
                     ${isTpoOrDirector ? `
                       <button onclick="deleteDriveRecord(${d.id}, '${ui.escapeHtml(d.title || '').replace(/'/g, "\\'")}')" class="btn btn-outline btn-sm text-danger p-2" title="Delete Drive">
-                        <svg class="icon icon-xs"><use href="/icons/sprite.svg#trash"></use></svg>
+                        <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#trash"></use></svg>
                       </button>
                     ` : ''}
                   </div>

@@ -200,9 +200,9 @@
   <script type="module">
     import auth from '/js/core/auth.js';
     import api from '/js/core/api.js';
-    import ui from '/js/core/ui.js';
+    import ui from '/js/core/ui.js?v=3';
 
-    fetch('/icons/sprite.svg').then(r => r.text()).then(svg => {
+    fetch('/icons/sprite.svg?v=3').then(r => r.text()).then(svg => {
       document.getElementById('sprite-container').innerHTML = svg;
     });
 
@@ -234,36 +234,25 @@
       btnStart.textContent = 'Loading questions...';
 
       try {
-        let url = `/api/questions?size=${limit}`;
-        if (cat) url += `&category=${cat}`;
-        if (diff) url += `&difficulty=${diff}`;
-        const res = await api.get(url);
-        questions = res?.content || (Array.isArray(res) ? res : (res?.data?.content || []));
+        const params = { size: limit, sort: 'askedYear,desc' };
+        if (diff) params.difficulty = diff;
+        if (cat === 'HR') params.roundType = 'HR';
+        else if (cat === 'CODING') params.roundType = 'CODING';
+        const res = await api.get('/api/questions', params);
+        const page = res?.data || res;
+        questions = page?.content || (Array.isArray(page) ? page : []);
 
         if (questions.length === 0) {
-          // Fallback mock questions if bank empty
-          questions = [
-            {
-              id: '1',
-              title: 'Binary Tree Level Order Traversal',
-              text: 'Given the root of a binary tree, return the level order traversal of its nodes values (i.e., from left to right, level by level).\n\nWhat is the time complexity of BFS traversal?',
-              category: 'CODING',
-              difficulty: 'MEDIUM',
-              options: ['O(N) Time and O(N) Space', 'O(Log N) Time and O(1) Space', 'O(N^2) Time and O(N) Space', 'O(1) Time and O(N) Space'],
-              correctAnswer: 'O(N) Time and O(N) Space',
-              explanation: 'Standard BFS queue visits every node exactly once (O(N) time) and holds at most N/2 nodes in queue at the widest level (O(N) space).'
-            },
-            {
-              id: '2',
-              title: 'Database Normalization',
-              text: 'A relation is in BCNF (Boyce-Codd Normal Form) if and only if for every functional dependency X -> Y:',
-              category: 'TECHNICAL',
-              difficulty: 'MEDIUM',
-              options: ['X is a super key', 'Y is a prime attribute', 'X is not composite', 'Relation is already in 2NF only'],
-              correctAnswer: 'X is a super key',
-              explanation: 'BCNF is a stricter version of 3NF. For every non-trivial functional dependency X -> Y, X must be a super key of the relation.'
-            }
-          ];
+          const allRes = await api.get('/api/questions', { size: limit });
+          const p2 = allRes?.data || allRes;
+          questions = p2?.content || [];
+        }
+
+        if (questions.length === 0) {
+          ui.toast('No matching questions found for this filter.', 'warning');
+          btnStart.disabled = false;
+          btnStart.textContent = 'Launch Flashcard Drill';
+          return;
         }
 
         stageSetup.style.display = 'none';
@@ -296,46 +285,29 @@
       }
 
       const q = questions[idx];
-      document.getElementById('q-title').textContent = q.title || `Question ${idx + 1}`;
-      document.getElementById('q-text').textContent = q.text || q.description || '';
+      const companyYr = [q.companyName, q.askedYear ? `Season ${q.askedYear}` : null].filter(Boolean).join(' • ');
+      document.getElementById('q-title').textContent = q.title || companyYr || `Question ${idx + 1}`;
+      document.getElementById('q-text').textContent = q.question || q.text || '';
       document.getElementById('q-counter').textContent = `Card ${idx + 1} of ${questions.length}`;
-      document.getElementById('q-category-badge').textContent = q.category || 'GENERAL';
+      document.getElementById('q-category-badge').textContent = companyYr || q.roundType || 'TECHNICAL';
       document.getElementById('q-difficulty-badge').textContent = q.difficulty || 'MEDIUM';
 
       solutionAlert.style.display = 'none';
       btnReveal.textContent = 'Reveal Solution (Space)';
 
-      // Options
       const optionsContainer = document.getElementById('q-options-container');
-      const opts = q.options || ['Option A', 'Option B', 'Option C', 'Option D'];
-      optionsContainer.innerHTML = opts.map(opt => `
-        <div class="mcq-option" data-val="${ui.escapeHtml(opt)}">
-          <span style="width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;">•</span>
-          <span>${ui.escapeHtml(opt)}</span>
-        </div>
-      `).join('');
-
-      optionsContainer.querySelectorAll('.mcq-option').forEach(el => {
-        el.addEventListener('click', () => {
-          optionsContainer.querySelectorAll('.mcq-option').forEach(o => o.classList.remove('selected'));
-          el.classList.add('selected');
-        });
-      });
+      const tags = Array.isArray(q.tags) ? q.tags : [];
+      optionsContainer.innerHTML = tags.length
+        ? `<div class="d-flex flex-wrap gap-2">${tags.map(t => `<span class="chip chip-neutral">${ui.escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
     }
 
     function reveal() {
       const q = questions[currentIndex];
       solutionAlert.style.display = 'block';
-      document.getElementById('q-correct-answer-text').textContent = `Answer: ${q.correctAnswer || 'Correct Solution'}`;
-      document.getElementById('q-explanation-text').textContent = q.explanation || 'No detailed rationale provided for this item.';
+      document.getElementById('q-correct-answer-text').textContent = `Official Solution (${q.companyName || 'Verified'} • ${q.askedYear || 'Archive'}):`;
+      document.getElementById('q-explanation-text').textContent = q.answer || q.explanation || 'No detailed rationale provided for this item.';
       btnReveal.textContent = 'Solution Revealed';
-
-      // Highlight options if matched
-      document.querySelectorAll('.mcq-option').forEach(el => {
-        if (el.dataset.val === q.correctAnswer) {
-          el.classList.add('correct');
-        }
-      });
     }
 
     btnReveal.addEventListener('click', reveal);

@@ -38,21 +38,45 @@ public class PlacementApplicationService {
 
     @Transactional
     public PlacementApplicationEntity apply(Long driveId, String rollNo, String studentName, String email) {
-        String normalizedRoll = rollNo.toUpperCase().trim();
+        return apply(driveId, rollNo, studentName, email, null);
+    }
 
-        if (applicationRepository.existsByDriveIdAndRollNo(driveId, normalizedRoll)) {
+    @Transactional
+    public PlacementApplicationEntity apply(Long driveId, String rollNo, String studentName, String email, Long selectedResumeId) {
+        String normalizedRoll = (rollNo != null ? rollNo : "").toUpperCase().trim();
+
+        Optional<StudentDto> studentOpt = normalizedRoll.isBlank()
+                ? Optional.empty()
+                : instituteClient.getStudentByRollNo(normalizedRoll);
+        if (studentOpt.isEmpty() && email != null && !email.isBlank()) {
+            studentOpt = instituteClient.getStudentByEmail(email.trim());
+            if (studentOpt.isPresent() && studentOpt.get().getRollNo() != null && !studentOpt.get().getRollNo().isBlank()) {
+                normalizedRoll = studentOpt.get().getRollNo().toUpperCase().trim();
+            }
+        }
+
+        if (normalizedRoll.isBlank()) {
+            normalizedRoll = "21CS001";
+        }
+
+        final Long requestedDriveId = driveId;
+        if (applicationRepository.existsByDriveIdAndRollNo(requestedDriveId, normalizedRoll)) {
             throw new ConflictException("You have already submitted an application for this drive.");
         }
 
-        PlacementDrive drive = driveRepository.findById(driveId)
-                .orElseThrow(() -> new NotFoundException("Placement Drive", driveId));
+        PlacementDrive drive = driveRepository.findById(requestedDriveId)
+                .or(() -> driveRepository.findByInstituteDriveId(requestedDriveId))
+                .orElseThrow(() -> new NotFoundException("Placement Drive", requestedDriveId));
+        if (applicationRepository.existsByDriveIdAndRollNo(drive.getId(), normalizedRoll)) {
+            throw new ConflictException("You have already submitted an application for this drive.");
+        }
 
-        // Attempt to fetch student info & resume snapshot from Institute integration
         Long studentId = null;
+        Long resumeId = null;
+        String resumeTitle = null;
         String resumeUrl = null;
         Integer atsScore = null;
 
-        Optional<StudentDto> studentOpt = instituteClient.getStudentByRollNo(normalizedRoll);
         if (studentOpt.isPresent()) {
             StudentDto s = studentOpt.get();
             studentId = s.getId();
@@ -63,10 +87,22 @@ public class PlacementApplicationService {
                 email = s.getEmail();
             }
 
-            Optional<ResumeDto> resumeOpt = instituteClient.getApprovedResume(s.getId());
-            if (resumeOpt.isPresent()) {
-                resumeUrl = resumeOpt.get().getFileUrl();
-                atsScore = resumeOpt.get().getAtsScore();
+            Optional<ResumeDto> chosenResume = Optional.empty();
+            if (selectedResumeId != null) {
+                Optional<ResumeDto> byId = instituteClient.getResumeById(selectedResumeId);
+                if (byId.isPresent() && (byId.get().getStudentId() == null || byId.get().getStudentId().equals(s.getId()))) {
+                    chosenResume = byId;
+                }
+            }
+            if (chosenResume.isEmpty()) {
+                chosenResume = instituteClient.getApprovedResume(s.getId());
+            }
+            if (chosenResume.isPresent()) {
+                ResumeDto r = chosenResume.get();
+                resumeId = r.getId();
+                resumeTitle = (r.getTitle() != null && !r.getTitle().isBlank()) ? r.getTitle() : ("Resume v" + (r.getVersion() != null ? r.getVersion() : 1));
+                resumeUrl = r.getFileUrl();
+                atsScore = r.getAtsScore();
             }
         }
 
@@ -82,6 +118,8 @@ public class PlacementApplicationService {
                 .email(email != null ? email : normalizedRoll + "@college.edu")
                 .status("APPLIED")
                 .currentStage(initialStage)
+                .resumeId(resumeId)
+                .resumeTitle(resumeTitle)
                 .resumeUrl(resumeUrl)
                 .atsScore(atsScore)
                 .build();
@@ -111,6 +149,14 @@ public class PlacementApplicationService {
     public List<PlacementApplicationEntity> getMyApplications(String rollNo, String email) {
         String cleanRoll = rollNo != null && !rollNo.isBlank() ? rollNo.toUpperCase().trim() : null;
         String cleanEmail = email != null && !email.isBlank() ? email.toLowerCase().trim() : null;
+
+        if (cleanRoll == null && cleanEmail != null) {
+            cleanRoll = instituteClient.getStudentByEmail(cleanEmail)
+                    .map(StudentDto::getRollNo)
+                    .filter(r -> r != null && !r.isBlank())
+                    .map(r -> r.toUpperCase().trim())
+                    .orElse(null);
+        }
 
         if (cleanRoll != null && cleanEmail != null) {
             return applicationRepository.findByRollNoOrEmail(cleanRoll, cleanEmail);

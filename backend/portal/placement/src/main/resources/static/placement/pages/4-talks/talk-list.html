@@ -58,7 +58,7 @@
         <div class="dialog-header d-flex justify-between align-center p-4 border-bottom">
           <h3 class="text-lg fw-semibold text-ink mb-0" id="createTalkModalLabel">Schedule Pre-Placement Session</h3>
           <button type="button" class="btn-icon" id="btn-close-talk-modal" aria-label="Close dialog">
-            <svg class="icon icon-sm"><use href="/icons/sprite.svg#x"></use></svg>
+            <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#x"></use></svg>
           </button>
         </div>
 
@@ -120,7 +120,7 @@
     if (isTpoOrDirector) {
       document.getElementById('tpo-talk-actions').innerHTML = `
         <button type="button" class="btn btn-primary" id="btn-open-create-talk">
-          <svg class="icon icon-sm"><use href="/icons/sprite.svg#calendar-blank"></use></svg>
+          <svg class="icon icon-sm"><use href="/icons/sprite.svg?v=3#calendar-blank"></use></svg>
           Schedule Talk
         </button>
       `;
@@ -208,13 +208,13 @@
 
               <div class="pt-3 border-top d-flex justify-between align-center">
                 <div class="text-xs text-muted d-flex align-center gap-1 text-truncate" style="max-width: 160px;">
-                  <svg class="icon icon-xs"><use href="/icons/sprite.svg#buildings"></use></svg>
+                  <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#buildings"></use></svg>
                   <span class="text-truncate">${ui.escapeHtml(talk.meetingUrl || 'Seminar Hall')}</span>
                 </div>
                 <a href="/placement/pages/4-talks/talk-detail.html?id=${talk.id}" class="btn-pill-nested" title="Enter Session">
                   <span>Enter</span>
                   <span class="btn-nested-circle">
-                    <svg class="icon icon-xs"><use href="/icons/sprite.svg#arrow-up-right"></use></svg>
+                    <svg class="icon icon-xs"><use href="/icons/sprite.svg?v=3#arrow-up-right"></use></svg>
                   </span>
                 </a>
               </div>

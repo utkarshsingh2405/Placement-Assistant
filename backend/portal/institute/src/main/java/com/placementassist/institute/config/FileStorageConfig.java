@@ -47,8 +47,10 @@ public class FileStorageConfig {
         }
 
         String originalFilename = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
-        if (!originalFilename.toLowerCase().endsWith(".pdf")) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FILE_TYPE", "Only PDF files are accepted for resumes");
+        String lower = originalFilename.toLowerCase();
+        if (!(lower.endsWith(".pdf") || lower.endsWith(".docx") || lower.endsWith(".txt") || lower.endsWith(".md"))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FILE_TYPE",
+                    "Accepted resume formats: .pdf, .docx, .txt");
         }
 
         try {
